@@ -6,6 +6,46 @@
 let lastActionState = null;
 
 /**
+ * Traduz erros do Office.js / Excel para Português do Brasil com instruções claras de como corrigir
+ */
+export function formatExcelError(err, actionContext = "executar a ação na planilha") {
+  const code = String(err?.code || "");
+  const rawMsg = String(err?.message || err || "");
+
+  if (rawMsg.includes("Como corrigir:")) {
+    return rawMsg;
+  }
+
+  if (
+    code === "InvalidOperationInCellEditMode" ||
+    rawMsg.toLowerCase().includes("cell edit mode") ||
+    rawMsg.toLowerCase().includes("editing")
+  ) {
+    return `Não foi possível ${actionContext} porque uma célula está em modo de edição no Excel. Como corrigir: Clique na planilha, pressione a tecla ESC ou Enter para sair da edição da célula e tente novamente.`;
+  }
+
+  if (
+    code === "AccessDenied" ||
+    rawMsg.toLowerCase().includes("protected") ||
+    rawMsg.toLowerCase().includes("read-only")
+  ) {
+    return `Não foi possível ${actionContext} porque a planilha está protegida ou somente leitura. Como corrigir: Na faixa de opções do Excel, acesse a aba "Revisão" > clique em "Desproteger Planilha" e tente novamente.`;
+  }
+
+  if (code === "InvalidArgument" || code === "InvalidSelection") {
+    if (actionContext.includes("fórmula") || actionContext.includes("coluna")) {
+      return `O Excel recusou a sintaxe da fórmula ou o intervalo selecionado. Como corrigir: Verifique se as células ou planilhas citadas na fórmula existem no arquivo atual e selecione uma célula válida antes de clicar em inserir.`;
+    }
+    if (actionContext.includes("gráfico")) {
+      return `Não foi possível criar o gráfico com o intervalo selecionado. Como corrigir: Selecione na planilha um intervalo contendo cabeçalhos e valores numéricos (por exemplo, A1:B10) antes de clicar em "Criar Gráfico no Excel".`;
+    }
+    return `O intervalo selecionado na planilha é inválido para ${actionContext}. Como corrigir: Clique em uma célula ou tabela válida dentro da planilha e tente novamente.`;
+  }
+
+  return `Falha ao ${actionContext} (${rawMsg || "erro desconhecido"}). Como corrigir: Certifique-se de que uma célula válida está selecionada na planilha, pressione ESC caso esteja editando uma célula e tente novamente.`;
+}
+
+/**
  * Mapa de funções em Português (PT-BR) para Inglês (Invariant Office.js)
  */
 const PT_TO_EN_FUNCTIONS = {
@@ -230,24 +270,28 @@ export async function insertFormulaToActiveCell(formula) {
     return { success: true, isMock: true, address: "A1" };
   }
 
-  return await Excel.run(async (context) => {
-    const activeCell = context.workbook.getActiveCell();
-    activeCell.load(["address", "formulas", "formulasLocal"]);
-    await context.sync();
+  try {
+    return await Excel.run(async (context) => {
+      const activeCell = context.workbook.getActiveCell();
+      activeCell.load(["address", "formulas", "formulasLocal"]);
+      await context.sync();
 
-    // Salva estado para botão desfazer
-    lastActionState = {
-      type: "FORMULA",
-      address: activeCell.address,
-      previousFormulas: activeCell.formulas
-    };
+      // Salva estado para botão desfazer
+      lastActionState = {
+        type: "FORMULA",
+        address: activeCell.address,
+        previousFormulas: activeCell.formulas
+      };
 
-    await applyFormulaToRange(context, activeCell, formula, 1);
-    activeCell.select();
-    await context.sync();
+      await applyFormulaToRange(context, activeCell, formula, 1);
+      activeCell.select();
+      await context.sync();
 
-    return { success: true, address: activeCell.address };
-  });
+      return { success: true, address: activeCell.address };
+    });
+  } catch (err) {
+    throw new Error(formatExcelError(err, "inserir a fórmula na célula"));
+  }
 }
 
 /**
@@ -259,66 +303,70 @@ export async function fillFormulaDownColumn(formula) {
     return { success: true, isMock: true, rowsApplied: 10 };
   }
 
-  return await Excel.run(async (context) => {
-    const sheet = context.workbook.worksheets.getActiveWorksheet();
-    const selectedRange = context.workbook.getSelectedRange();
-    const activeCell = context.workbook.getActiveCell();
-    const usedRange = sheet.getUsedRangeOrNullObject();
+  try {
+    return await Excel.run(async (context) => {
+      const sheet = context.workbook.worksheets.getActiveWorksheet();
+      const selectedRange = context.workbook.getSelectedRange();
+      const activeCell = context.workbook.getActiveCell();
+      const usedRange = sheet.getUsedRangeOrNullObject();
 
-    selectedRange.load(["rowCount", "rowIndex", "columnIndex"]);
-    activeCell.load(["address", "rowIndex", "columnIndex", "formulas"]);
-    usedRange.load(["isNullObject", "rowIndex", "rowCount"]);
-    await context.sync();
+      selectedRange.load(["rowCount", "rowIndex", "columnIndex"]);
+      activeCell.load(["address", "rowIndex", "columnIndex", "formulas"]);
+      usedRange.load(["isNullObject", "rowIndex", "rowCount"]);
+      await context.sync();
 
-    const startRow = activeCell.rowIndex;
-    const colIndex = activeCell.columnIndex;
+      const startRow = activeCell.rowIndex;
+      const colIndex = activeCell.columnIndex;
 
-    // Determina quantas linhas preencher:
-    // 1. Se o usuário selecionou várias linhas na coluna, respeita a seleção
-    // 2. Caso contrário, preenche até a última linha usada da planilha (ou 10 linhas se estiver no fim/vazia)
-    let totalRows = 1;
-    if (selectedRange.rowCount > 1) {
-      totalRows = selectedRange.rowCount;
-    } else if (!usedRange.isNullObject) {
-      const lastUsedRowIndex = usedRange.rowIndex + usedRange.rowCount - 1;
-      if (lastUsedRowIndex > startRow) {
-        totalRows = lastUsedRowIndex - startRow + 1;
+      // Determina quantas linhas preencher:
+      // 1. Se o usuário selecionou várias linhas na coluna, respeita a seleção
+      // 2. Caso contrário, preenche até a última linha usada da planilha (ou 10 linhas se estiver no fim/vazia)
+      let totalRows = 1;
+      if (selectedRange.rowCount > 1) {
+        totalRows = selectedRange.rowCount;
+      } else if (!usedRange.isNullObject) {
+        const lastUsedRowIndex = usedRange.rowIndex + usedRange.rowCount - 1;
+        if (lastUsedRowIndex > startRow) {
+          totalRows = lastUsedRowIndex - startRow + 1;
+        } else {
+          totalRows = 10;
+        }
       } else {
         totalRows = 10;
       }
-    } else {
-      totalRows = 10;
-    }
 
-    const targetRange = sheet.getRangeByIndexes(startRow, colIndex, totalRows, 1);
-    targetRange.load(["address", "formulas"]);
-    await context.sync();
+      const targetRange = sheet.getRangeByIndexes(startRow, colIndex, totalRows, 1);
+      targetRange.load(["address", "formulas"]);
+      await context.sync();
 
-    lastActionState = {
-      type: "FORMULA_FILL",
-      address: targetRange.address,
-      previousFormulas: targetRange.formulas
-    };
+      lastActionState = {
+        type: "FORMULA_FILL",
+        address: targetRange.address,
+        previousFormulas: targetRange.formulas
+      };
 
-    // 1) Aplica a fórmula na célula inicial
-    await applyFormulaToRange(context, activeCell, formula, 1);
+      // 1) Aplica a fórmula na célula inicial
+      await applyFormulaToRange(context, activeCell, formula, 1);
 
-    // 2) Se houver mais de 1 linha, usa autoFill para ajustar referências relativas (ex: A3 -> A4 -> A5)
-    if (totalRows > 1) {
-      try {
-        activeCell.autoFill(targetRange, Excel.AutoFillType.fillDefault);
-        await context.sync();
-      } catch (autoFillErr) {
-        console.warn("autoFill falhou, preenchendo diretamente:", autoFillErr);
-        await applyFormulaToRange(context, targetRange, formula, totalRows);
+      // 2) Se houver mais de 1 linha, usa autoFill para ajustar referências relativas (ex: A3 -> A4 -> A5)
+      if (totalRows > 1) {
+        try {
+          activeCell.autoFill(targetRange, Excel.AutoFillType.fillDefault);
+          await context.sync();
+        } catch (autoFillErr) {
+          console.warn("autoFill falhou, preenchendo diretamente:", autoFillErr);
+          await applyFormulaToRange(context, targetRange, formula, totalRows);
+        }
       }
-    }
 
-    targetRange.select();
-    await context.sync();
+      targetRange.select();
+      await context.sync();
 
-    return { success: true, address: targetRange.address, rowsApplied: totalRows };
-  });
+      return { success: true, address: targetRange.address, rowsApplied: totalRows };
+    });
+  } catch (err) {
+    throw new Error(formatExcelError(err, "preencher a coluna com a fórmula"));
+  }
 }
 
 /**
@@ -330,36 +378,40 @@ export async function createExcelChart({ chartType = "ColumnClustered", title = 
     return { success: true, isMock: true };
   }
 
-  return await Excel.run(async (context) => {
-    const sheet = context.workbook.worksheets.getActiveWorksheet();
-    const range = context.workbook.getSelectedRange();
-    range.load(["address"]);
-    await context.sync();
+  try {
+    return await Excel.run(async (context) => {
+      const sheet = context.workbook.worksheets.getActiveWorksheet();
+      const range = context.workbook.getSelectedRange();
+      range.load(["address"]);
+      await context.sync();
 
-    // Mapeamento dos tipos de gráficos da API do Excel
-    let apiChartType = Excel.ChartType.columnClustered;
-    const typeUpper = (chartType || "").toUpperCase();
+      // Mapeamento dos tipos de gráficos da API do Excel
+      let apiChartType = Excel.ChartType.columnClustered;
+      const typeUpper = (chartType || "").toUpperCase();
 
-    if (typeUpper.includes("BAR")) apiChartType = Excel.ChartType.barClustered;
-    else if (typeUpper.includes("LINE")) apiChartType = Excel.ChartType.lineMarkers;
-    else if (typeUpper.includes("PIE")) apiChartType = Excel.ChartType.pie;
-    else if (typeUpper.includes("DOUGHNUT")) apiChartType = Excel.ChartType.doughnut;
-    else if (typeUpper.includes("AREA")) apiChartType = Excel.ChartType.area;
+      if (typeUpper.includes("BAR")) apiChartType = Excel.ChartType.barClustered;
+      else if (typeUpper.includes("LINE")) apiChartType = Excel.ChartType.lineMarkers;
+      else if (typeUpper.includes("PIE")) apiChartType = Excel.ChartType.pie;
+      else if (typeUpper.includes("DOUGHNUT")) apiChartType = Excel.ChartType.doughnut;
+      else if (typeUpper.includes("AREA")) apiChartType = Excel.ChartType.area;
 
-    const chart = sheet.charts.add(apiChartType, range, Excel.ChartSeriesBy.auto);
-    chart.title.text = title;
-    chart.title.visible = true;
-    chart.legend.position = Excel.ChartLegendPosition.right;
-    chart.width = 460;
-    chart.height = 300;
+      const chart = sheet.charts.add(apiChartType, range, Excel.ChartSeriesBy.auto);
+      chart.title.text = title;
+      chart.title.visible = true;
+      chart.legend.position = Excel.ChartLegendPosition.right;
+      chart.width = 460;
+      chart.height = 300;
 
-    // Posiciona o gráfico ao lado da tabela
-    chart.top = 20;
-    chart.left = 500;
+      // Posiciona o gráfico ao lado da tabela
+      chart.top = 20;
+      chart.left = 500;
 
-    await context.sync();
-    return { success: true, chartTitle: title };
-  });
+      await context.sync();
+      return { success: true, chartTitle: title };
+    });
+  } catch (err) {
+    throw new Error(formatExcelError(err, "criar o gráfico na planilha"));
+  }
 }
 
 /**
@@ -371,59 +423,80 @@ export async function formatSelectedTable() {
     return { success: true, isMock: true };
   }
 
-  return await Excel.run(async (context) => {
-    const range = context.workbook.getSelectedRange();
-    range.load(["rowCount", "columnCount"]);
-    await context.sync();
+  try {
+    return await Excel.run(async (context) => {
+      const range = context.workbook.getSelectedRange();
+      range.load(["rowCount", "columnCount"]);
+      await context.sync();
 
-    // Auto-ajustar larguras de coluna
-    range.format.autofitColumns();
+      // Auto-ajustar larguras de coluna
+      range.format.autofitColumns();
 
-    // Cabeçalho elegante verde escuro
-    const headerRow = range.getRow(0);
-    headerRow.format.fill.color = "#107C41";
-    headerRow.format.font.bold = true;
-    headerRow.format.font.color = "#FFFFFF";
+      // Cabeçalho elegante verde escuro
+      const headerRow = range.getRow(0);
+      headerRow.format.fill.color = "#107C41";
+      headerRow.format.font.bold = true;
+      headerRow.format.font.color = "#FFFFFF";
 
-    // Linhas alternadas (zebrado sutil)
-    for (let i = 1; i < range.rowCount; i++) {
-      if (i % 2 === 0) {
-        const row = range.getRow(i);
-        row.format.fill.color = "#F9FAFB";
+      // Linhas alternadas (zebrado sutil)
+      for (let i = 1; i < range.rowCount; i++) {
+        if (i % 2 === 0) {
+          const row = range.getRow(i);
+          row.format.fill.color = "#F9FAFB";
+        }
       }
-    }
 
-    await context.sync();
-    return { success: true };
-  });
+      await context.sync();
+      return { success: true };
+    });
+  } catch (err) {
+    throw new Error(formatExcelError(err, "formatar a tabela selecionada"));
+  }
 }
 
 /**
  * Desfaz a última alteração realizada na planilha
  */
 export async function undoLastExcelAction() {
-  if (!lastActionState) return { success: false, message: "Nenhuma ação recente para desfazer." };
+  if (!lastActionState) {
+    return {
+      success: false,
+      message:
+        "Nenhuma ação recente registrada para desfazer. Como corrigir: Clique na planilha do Excel e utilize o atalho Ctrl+Z (Windows) ou Cmd+Z (Mac) para desfazer alterações anteriores."
+    };
+  }
 
   if (typeof Excel === "undefined") {
     lastActionState = null;
     return { success: true, isMock: true };
   }
 
-  return await Excel.run(async (context) => {
-    const sheet = context.workbook.worksheets.getActiveWorksheet();
+  try {
+    return await Excel.run(async (context) => {
+      const sheet = context.workbook.worksheets.getActiveWorksheet();
 
-    if (lastActionState.type === "FORMULA" || lastActionState.type === "FORMULA_FILL") {
-      // Remove o nome da planilha do address se houver (ex: "Planilha1!A1" -> "A1")
-      const localAddress = lastActionState.address.includes("!")
-        ? lastActionState.address.split("!")[1]
-        : lastActionState.address;
-      const range = sheet.getRange(localAddress);
-      range.formulas = lastActionState.previousFormulas;
-      await context.sync();
-      lastActionState = null;
-      return { success: true, message: "Fórmula desfeita com sucesso!" };
-    }
+      if (lastActionState.type === "FORMULA" || lastActionState.type === "FORMULA_FILL") {
+        // Remove o nome da planilha do address se houver (ex: "Planilha1!A1" -> "A1")
+        const localAddress = lastActionState.address.includes("!")
+          ? lastActionState.address.split("!")[1]
+          : lastActionState.address;
+        const range = sheet.getRange(localAddress);
+        range.formulas = lastActionState.previousFormulas;
+        await context.sync();
+        lastActionState = null;
+        return { success: true, message: "Fórmula desfeita com sucesso!" };
+      }
 
-    return { success: false, message: "Tipo de ação não reversível automaticamente." };
-  });
+      return {
+        success: false,
+        message:
+          "Este tipo de ação não pode ser revertido automaticamente pelo botão. Como corrigir: Clique diretamente na planilha do Excel e pressione Ctrl+Z (Windows) ou Cmd+Z (Mac)."
+      };
+    });
+  } catch (err) {
+    return {
+      success: false,
+      message: formatExcelError(err, "desfazer a última ação")
+    };
+  }
 }

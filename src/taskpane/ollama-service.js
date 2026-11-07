@@ -85,7 +85,16 @@ export class OllamaService {
       typeof window !== "undefined" &&
       (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
 
-    if (isLocalhostServer) {
+    let isTargetLoopback = false;
+    try {
+      const parsedTarget = new URL(cleanUrl);
+      isTargetLoopback =
+        parsedTarget.hostname === "localhost" ||
+        parsedTarget.hostname === "127.0.0.1" ||
+        parsedTarget.hostname === "::1";
+    } catch (_) {}
+
+    if (isLocalhostServer || !isTargetLoopback) {
       return {
         url: `${window.location.origin}/ollama${apiPath}`,
         headers: {
@@ -118,10 +127,100 @@ export class OllamaService {
   }
 
   /**
+   * Traduz erros de rede/HTTP do Ollama em mensagem clara + instruções de como corrigir
+   */
+  diagnoseOllamaError(error, serverUrl = this.config.serverUrl, modelName = this.config.model) {
+    const rawMsg = String(error?.message || error || "");
+    const status = error?.status || 0;
+
+    if (error?.name === "AbortError" || error?.name === "TimeoutError" || rawMsg.includes("timed out")) {
+      return {
+        errorType: "TIMEOUT",
+        title: `O servidor Ollama (${serverUrl}) demorou muito para responder (tempo limite de 5s excedido).`,
+        howToFix:
+          "Como corrigir: 1) Verifique se o aplicativo Ollama está aberto no computador; 2) Confirme se o endereço e a porta estão corretos (padrão: http://localhost:11434); 3) Se o servidor estiver em outra máquina da rede, verifique se o firewall permite conexões na porta 11434."
+      };
+    }
+
+    if (status === 404 || rawMsg.includes("404") || rawMsg.toLowerCase().includes("not found")) {
+      return {
+        errorType: "MODEL_OR_ROUTE_NOT_FOUND",
+        title: `O modelo "${modelName}" ou o endereço informado não foi encontrado no servidor Ollama (Erro 404).`,
+        howToFix:
+          `Como corrigir: 1) Abra o terminal do seu computador e execute "ollama pull ${modelName}" para baixar o modelo; 2) Ou clique no ícone de engrenagem (⚙️) no topo do painel, clique em "Testar Conexão" e escolha um modelo que já esteja instalado.`
+      };
+    }
+
+    if (status === 401 || status === 403 || rawMsg.includes("403") || rawMsg.includes("401")) {
+      return {
+        errorType: "CORS_OR_OFFLINE",
+        title: "O servidor Ollama recusou a conexão por restrição de permissão (CORS).",
+        howToFix:
+          "Como corrigir: Habilite a variável OLLAMA_ORIGINS=\"*\" no seu sistema, feche completamente o aplicativo Ollama e abra-o novamente (no Mac: execute 'launchctl setenv OLLAMA_ORIGINS \"*\"'; no Windows PowerShell: '[System.Environment]::SetEnvironmentVariable(\"OLLAMA_ORIGINS\", \"*\", \"User\")')."
+      };
+    }
+
+    if (status === 500 || rawMsg.includes("500")) {
+      return {
+        errorType: "SERVER_INTERNAL_ERROR",
+        title: `O Ollama encontrou uma falha interna ao executar o modelo "${modelName}" (Erro 500).`,
+        howToFix:
+          "Como corrigir: 1) Verifique se há memória RAM livre suficiente no computador; 2) Abra as configurações (⚙️) e selecione um modelo mais leve (como qwen3.5:4b); 3) Reinicie o aplicativo Ollama."
+      };
+    }
+
+    if (
+      status === 502 ||
+      status === 503 ||
+      status === 504 ||
+      rawMsg.includes("Failed to fetch") ||
+      rawMsg.includes("Load failed") ||
+      rawMsg.includes("NetworkError") ||
+      error?.name === "TypeError"
+    ) {
+      return {
+        errorType: "CORS_OR_OFFLINE",
+        title: `Não foi possível conectar ao servidor Ollama em ${serverUrl}.`,
+        howToFix:
+          "Como corrigir: 1) Certifique-se de que o aplicativo Ollama está aberto e rodando ('ollama serve'); 2) Configure a permissão OLLAMA_ORIGINS=\"*\" e reinicie o Ollama; 3) Se estiver no Excel Desktop para Mac usando o suplemento remoto via HTTPS, utilize um endereço HTTPS para o Ollama ou inicie o servidor local ('npm start')."
+      };
+    }
+
+    if (rawMsg.includes("Como corrigir:")) {
+      const [mainPart, fixPart] = rawMsg.split("Como corrigir:");
+      return {
+        errorType: "CUSTOM_ERROR",
+        title: mainPart.trim(),
+        howToFix: `Como corrigir: ${fixPart.trim()}`
+      };
+    }
+
+    return {
+      errorType: "NETWORK_ERROR",
+      title: rawMsg || `Falha inesperada ao comunicar com o Ollama em ${serverUrl}.`,
+      howToFix:
+        "Como corrigir: Verifique se o Ollama está em execução no endereço configurado, clique na engrenagem (⚙️) no topo do painel e clique em 'Testar Conexão' para validar os modelos disponíveis."
+    };
+  }
+
+  /**
    * Testa a conexão com o Ollama e retorna a lista de modelos instalados
    */
   async testConnection(serverUrl = this.config.serverUrl) {
-    const cleanUrl = serverUrl.replace(/\/$/, "");
+    const cleanUrl = (serverUrl || "").trim().replace(/\/$/, "");
+    if (!cleanUrl || (!cleanUrl.startsWith("http://") && !cleanUrl.startsWith("https://"))) {
+      const msg = "Endereço do servidor Ollama inválido.";
+      const fix = "Como corrigir: Informe um endereço completo começando com http:// ou https:// (por exemplo: http://localhost:11434).";
+      return {
+        ok: false,
+        error: msg,
+        errorType: "INVALID_URL",
+        helpMessage: fix,
+        fullMessage: `${msg} ${fix}`,
+        serverUrl: cleanUrl
+      };
+    }
+
     const startTime = performance.now();
     const target = this.resolveRequestTarget(cleanUrl, "/api/tags");
 
@@ -133,12 +232,17 @@ export class OllamaService {
       });
 
       if (!response.ok) {
-        let errDetail = `Servidor respondeu com código HTTP ${response.status}`;
+        let errDetail = `O servidor respondeu com código HTTP ${response.status}.`;
         try {
           const errJson = await response.json();
           if (errJson.error) errDetail = errJson.error;
+          if (errJson.howToFix && !errDetail.includes("Como corrigir:")) {
+            errDetail = `${errDetail} Como corrigir: ${errJson.howToFix}`;
+          }
         } catch (_) {}
-        throw new Error(errDetail);
+        const httpErr = new Error(errDetail);
+        httpErr.status = response.status;
+        throw httpErr;
       }
 
       const data = await response.json();
@@ -158,26 +262,14 @@ export class OllamaService {
       };
     } catch (error) {
       console.error("Falha ao conectar no Ollama:", error);
-      let errorType = "NETWORK_ERROR";
-      let helpMessage = "Certifique-se de que o Ollama está em execução.";
-
-      if (error.name === "AbortError" || error.name === "TimeoutError") {
-        errorType = "TIMEOUT";
-        helpMessage = "O tempo limite de conexão expirou (5s). Verifique se o endereço IP e a porta estão corretos.";
-      } else if (
-        error.message.includes("Failed to fetch") ||
-        error.message.includes("Load failed") ||
-        error.name === "TypeError"
-      ) {
-        errorType = "CORS_OR_OFFLINE";
-        helpMessage = "Certifique-se de que o servidor local do Excelia (npm start) e o Ollama estão em execução.";
-      }
+      const diagnosis = this.diagnoseOllamaError(error, cleanUrl, this.config.model);
 
       return {
         ok: false,
-        error: error.message,
-        errorType,
-        helpMessage,
+        error: diagnosis.title,
+        errorType: diagnosis.errorType,
+        helpMessage: diagnosis.howToFix,
+        fullMessage: `${diagnosis.title} ${diagnosis.howToFix}`,
         serverUrl: cleanUrl
       };
     }
@@ -266,7 +358,20 @@ Responda sempre em Português do Brasil, de forma clara, educada, elegante e pro
       });
 
       if (!response.ok) {
-        throw new Error(`Erro ${response.status} ao comunicar com o modelo ${this.config.model}. Verifique se o modelo está baixado.`);
+        let errDetail = "";
+        try {
+          const errJson = await response.json();
+          if (errJson.error) errDetail = errJson.error;
+          if (errJson.howToFix && !errDetail.includes("Como corrigir:")) {
+            errDetail = `${errDetail} Como corrigir: ${errJson.howToFix}`;
+          }
+        } catch (_) {}
+        const httpErr = new Error(
+          errDetail ||
+            `Erro HTTP ${response.status} ao comunicar com o modelo "${this.config.model}".`
+        );
+        httpErr.status = response.status;
+        throw httpErr;
       }
 
       const reader = response.body.getReader();
@@ -319,7 +424,12 @@ Responda sempre em Português do Brasil, de forma clara, educada, elegante e pro
       }
     } catch (err) {
       console.error("Erro no streaming do Ollama:", err);
-      if (onError) onError(err);
+      const diagnosis = this.diagnoseOllamaError(err, cleanUrl, this.config.model);
+      const enrichedError = new Error(`${diagnosis.title} ${diagnosis.howToFix}`);
+      enrichedError.title = diagnosis.title;
+      enrichedError.howToFix = diagnosis.howToFix;
+      enrichedError.errorType = diagnosis.errorType;
+      if (onError) onError(enrichedError);
     }
   }
 }

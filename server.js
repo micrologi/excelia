@@ -27,7 +27,13 @@ function proxyToOllama(req, res, targetPath) {
     targetUrl = new URL(targetPath, normalizedBase + "/");
   } catch (err) {
     res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ error: `URL do Ollama inválida: ${rawTargetBase}` }));
+    res.end(
+      JSON.stringify({
+        error: `O endereço do servidor Ollama informado é inválido (${rawTargetBase}).`,
+        howToFix:
+          "Abra as configurações (⚙️) e digite um endereço válido começando com http:// ou https:// (por exemplo: http://localhost:11434)."
+      })
+    );
     return;
   }
 
@@ -61,7 +67,9 @@ function proxyToOllama(req, res, targetPath) {
     res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
     res.end(
       JSON.stringify({
-        error: `Não foi possível conectar ao Ollama em ${rawTargetBase} (${err.code || err.message})`
+        error: `Não foi possível conectar ao Ollama em ${rawTargetBase} (${err.code || err.message}).`,
+        howToFix:
+          "1) Certifique-se de que o aplicativo Ollama está aberto no seu computador ou execute 'ollama serve' no terminal; 2) Verifique se o endereço configurado na engrenagem (⚙️) está correto (padrão: http://localhost:11434)."
       })
     );
   });
@@ -135,10 +143,14 @@ function handleRequest(req, res) {
     if (err) {
       if (err.code === "ENOENT") {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-        res.end(`404: Arquivo não encontrado (${reqPath})`);
+        res.end(
+          `404: Arquivo não encontrado (${reqPath}). Como corrigir: Verifique se o caminho da URL está correto (ex: /taskpane.html) e se todos os arquivos da pasta src/taskpane/ estão presentes no projeto.`
+        );
       } else {
         res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
-        res.end(`500: Erro interno no servidor: ${err.message}`);
+        res.end(
+          `500: Erro interno ao ler arquivo no servidor (${err.message}). Como corrigir: Verifique as permissões de leitura da pasta do projeto e reinicie o servidor com 'npm start'.`
+        );
       }
     } else {
       res.writeHead(200, {

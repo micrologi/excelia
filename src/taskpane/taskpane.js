@@ -188,7 +188,8 @@ async function checkOllamaHealthSilently() {
     }
   } else {
     elements.ollamaStatusDot.className = "status-dot disconnected";
-    elements.ollamaStatusDot.title = "Ollama offline ou CORS não liberado. Clique para configurar.";
+    elements.ollamaStatusDot.title =
+      `${result.error || "Ollama desconectado."} ${result.helpMessage || "Clique na engrenagem (⚙️) para ver como corrigir."}`;
   }
 }
 
@@ -224,7 +225,10 @@ async function handleTestConnection() {
     }
   } else {
     elements.connectionFeedback.className = "connection-feedback error";
-    elements.feedbackText.textContent = `✕ Falha: ${result.error}`;
+    const fixInstruction =
+      result.helpMessage ||
+      "Como corrigir: Certifique-se de que o Ollama está aberto e rodando com OLLAMA_ORIGINS=\"*\".";
+    elements.feedbackText.textContent = `✕ ${result.error} ${fixInstruction}`;
     
     // Se for erro de rede/CORS, exibe a caixa de ajuda com comando de 1 clique
     if (result.errorType === "CORS_OR_OFFLINE") {
@@ -385,12 +389,19 @@ async function handleSendMessage() {
       elements.userInput.focus();
     },
     onError: (err) => {
+      const errorTitle =
+        err?.title ||
+        `Não foi possível se comunicar com o Ollama (modelo: ${ollama.config.model}).`;
+      const howToFix =
+        err?.howToFix ||
+        `Como corrigir: 1) Verifique se o aplicativo Ollama está aberto e rodando; 2) Confirme se o modelo "${ollama.config.model}" está instalado executando "ollama pull ${ollama.config.model}" no terminal; 3) Clique no ícone de engrenagem (⚙️) no topo do painel e clique em "Testar Conexão".`;
+
       assistantBubble.contentP.innerHTML = `
         <span style="color: var(--accent-danger); font-weight: 600;">
-          ⚠️ Não foi possível se comunicar com o Ollama (${ollama.config.model}).
+          ⚠️ ${escapeHtml(errorTitle)}
         </span>
-        <br><small style="color: var(--text-secondary);">
-          Verifique se o Ollama está rodando ou abra as configurações (⚙️) para testar a conexão.
+        <br><br><small style="color: var(--text-secondary); display: block; line-height: 1.5;">
+          🛠️ <strong>${escapeHtml(howToFix)}</strong>
         </small>
       `;
       elements.btnSend.disabled = false;
@@ -469,7 +480,13 @@ function renderActionCard(container, action) {
       } catch (err) {
         console.error("Erro ao inserir fórmula:", err);
         labelSpan.textContent = "Erro ao inserir";
-        showToast(`Erro ao inserir fórmula: ${err.message || err}`);
+        const msg = err?.message || String(err);
+        showToast(
+          msg.includes("Como corrigir:")
+            ? msg
+            : `Erro ao inserir fórmula: ${msg}. Como corrigir: Clique em uma célula desbloqueada fora do modo de edição (pressione ESC) e tente novamente.`,
+          true
+        );
       } finally {
         setTimeout(() => {
           btnCell.disabled = false;
@@ -491,7 +508,13 @@ function renderActionCard(container, action) {
       } catch (err) {
         console.error("Erro ao preencher coluna:", err);
         labelSpan.textContent = "Erro ao preencher";
-        showToast(`Erro ao preencher coluna: ${err.message || err}`);
+        const msg = err?.message || String(err);
+        showToast(
+          msg.includes("Como corrigir:")
+            ? msg
+            : `Erro ao preencher coluna: ${msg}. Como corrigir: Selecione a primeira célula da coluna (pressione ESC se estiver editando) e tente novamente.`,
+          true
+        );
       } finally {
         setTimeout(() => {
           btnCol.disabled = false;
@@ -516,8 +539,30 @@ function renderActionCard(container, action) {
 
     const btnChart = card.querySelector(".btn-create-chart");
     btnChart.addEventListener("click", async () => {
-      await createExcelChart({ chartType: action.chartType, title: action.title });
-      showToast("Gráfico inserido com sucesso na planilha!");
+      const labelSpan = btnChart.querySelector("span") || btnChart;
+      const origText = labelSpan.textContent;
+      btnChart.disabled = true;
+      labelSpan.textContent = "Criando gráfico...";
+      try {
+        await createExcelChart({ chartType: action.chartType, title: action.title });
+        labelSpan.textContent = "✓ Gráfico criado!";
+        showToast("Gráfico inserido com sucesso na planilha!");
+      } catch (err) {
+        console.error("Erro ao criar gráfico:", err);
+        labelSpan.textContent = "Erro ao criar gráfico";
+        const msg = err?.message || String(err);
+        showToast(
+          msg.includes("Como corrigir:")
+            ? msg
+            : `Erro ao criar gráfico: ${msg}. Como corrigir: Selecione na planilha o intervalo com cabeçalhos e números (ex: A1:B10) e tente novamente.`,
+          true
+        );
+      } finally {
+        setTimeout(() => {
+          btnChart.disabled = false;
+          labelSpan.textContent = origText;
+        }, 1800);
+      }
     });
 
   } else if (action.type === "FORMAT") {
@@ -535,20 +580,42 @@ function renderActionCard(container, action) {
 
     const btnFormat = card.querySelector(".btn-apply-format");
     btnFormat.addEventListener("click", async () => {
-      await formatSelectedTable();
-      showToast("Tabela formatada com sucesso!");
+      const labelSpan = btnFormat.querySelector("span") || btnFormat;
+      const origText = labelSpan.textContent;
+      btnFormat.disabled = true;
+      labelSpan.textContent = "Formatando...";
+      try {
+        await formatSelectedTable();
+        labelSpan.textContent = "✓ Formatado!";
+        showToast("Tabela formatada com sucesso!");
+      } catch (err) {
+        console.error("Erro ao formatar tabela:", err);
+        labelSpan.textContent = "Erro ao formatar";
+        const msg = err?.message || String(err);
+        showToast(
+          msg.includes("Como corrigir:")
+            ? msg
+            : `Erro ao formatar tabela: ${msg}. Como corrigir: Selecione o intervalo da tabela na planilha, certifique-se de que a aba não está protegida e tente novamente.`,
+          true
+        );
+      } finally {
+        setTimeout(() => {
+          btnFormat.disabled = false;
+          labelSpan.textContent = origText;
+        }, 1800);
+      }
     });
   }
 
   container.appendChild(card);
 }
 
-function showToast(message) {
+function showToast(message, isError = false) {
   elements.undoMessage.textContent = message;
   elements.undoToast.classList.remove("hidden");
   setTimeout(() => {
     elements.undoToast.classList.add("hidden");
-  }, 6000);
+  }, isError ? 10000 : 6000);
 }
 
 function scrollToBottom() {

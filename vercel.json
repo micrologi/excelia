@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/", "destination": "/src/taskpane/taskpane.html" },
+    { "source": "/index.html", "destination": "/src/taskpane/taskpane.html" },
+    { "source": "/taskpane.html", "destination": "/src/taskpane/taskpane.html" },
+    { "source": "/taskpane.css", "destination": "/src/taskpane/taskpane.css" },
+    { "source": "/taskpane.js", "destination": "/src/taskpane/taskpane.js" },
+    { "source": "/ollama-service.js", "destination": "/src/taskpane/ollama-service.js" },
+    { "source": "/excel-commands.js", "destination": "/src/taskpane/excel-commands.js" },
+    { "source": "/manifest.xml", "destination": "/manifest.prod.xml" },
+    { "source": "/shared/:path*", "destination": "/src/shared/:path*" },
+    { "source": "/ollama/:path*", "destination": "/api/ollama?__path=:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET, OPTIONS, POST" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, X-Ollama-Target" },
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
+      ]
+    }
+  ]
+}

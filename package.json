@@ -6,8 +6,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "manifest:prod": "node scripts/build-manifest.js",
     "certs:install": "npx office-addin-dev-certs install",
     "sideload:mac": "mkdir -p ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef && cp manifest.xml ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/manifest.xml && echo '✓ Manifesto copiado para o Excel com sucesso! Abra o Excel e vá em Inserir > Meus Suplementos.'",
+    "sideload:mac:prod": "mkdir -p ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef && cp manifest.prod.xml ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/manifest.xml && echo '✓ Manifesto de produção copiado para o Excel com sucesso! Abra o Excel e vá em Inserir > Meus Suplementos.'",
     "sideload:remove": "rm -f ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/manifest.xml && echo 'Manifesto removido do Excel.'"
   },
   "keywords": [
