@@ -1,8 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/", "destination": "/src/taskpane/taskpane.html" },
-    { "source": "/index.html", "destination": "/src/taskpane/taskpane.html" },
+    { "source": "/", "destination": "/index.html" },
     { "source": "/taskpane.html", "destination": "/src/taskpane/taskpane.html" },
     { "source": "/taskpane.css", "destination": "/src/taskpane/taskpane.css" },
     { "source": "/taskpane.js", "destination": "/src/taskpane/taskpane.js" },

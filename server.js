@@ -102,13 +102,15 @@ function handleRequest(req, res) {
     return;
   }
 
-  if (reqPath === "/" || reqPath === "/index.html") {
-    reqPath = "/taskpane.html";
+  if (reqPath === "/") {
+    reqPath = "/index.html";
   }
 
   // Mapeamento inteligente de rotas
   let filePath;
-  if (reqPath === "/taskpane.html") {
+  if (reqPath === "/index.html") {
+    filePath = path.join(__dirname, "index.html");
+  } else if (reqPath === "/taskpane.html") {
     filePath = path.join(__dirname, "src", "taskpane", "taskpane.html");
   } else if (reqPath === "/taskpane.css") {
     filePath = path.join(__dirname, "src", "taskpane", "taskpane.css");
