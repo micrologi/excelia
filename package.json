@@ -2,10 +2,11 @@
   "name": "excelia-copilot",
   "version": "1.0.0",
   "description": "Suplemento oficial de inteligência artificial para o Microsoft Excel Desktop com suporte local ao Ollama",
+  "main": "server.js",
   "type": "module",
   "scripts": {
-    "start": "node scripts/dev-server.js",
-    "dev": "node scripts/dev-server.js",
+    "start": "node server.js",
+    "dev": "node server.js",
     "manifest:prod": "node scripts/build-manifest.js",
     "certs:install": "npx office-addin-dev-certs install",
     "sideload:mac": "mkdir -p ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef && cp manifest.xml ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/manifest.xml && echo '✓ Manifesto copiado para o Excel com sucesso! Abra o Excel e vá em Inserir > Meus Suplementos.'",

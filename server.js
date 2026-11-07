@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const __dirname = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 
 // Tipos MIME
@@ -106,40 +106,52 @@ function handleRequest(req, res) {
     reqPath = "/index.html";
   }
 
-  // Mapeamento inteligente de rotas
+  // Mapeamento explícito com path.join estático para garantir empacotamento completo de todos os arquivos
+  const staticRouteMap = {
+    "/index.html": path.join(ROOT_DIR, "index.html"),
+    "/taskpane.html": path.join(ROOT_DIR, "src", "taskpane", "taskpane.html"),
+    "/taskpane.css": path.join(ROOT_DIR, "src", "taskpane", "taskpane.css"),
+    "/taskpane.js": path.join(ROOT_DIR, "src", "taskpane", "taskpane.js"),
+    "/ollama-service.js": path.join(ROOT_DIR, "src", "taskpane", "ollama-service.js"),
+    "/excel-commands.js": path.join(ROOT_DIR, "src", "taskpane", "excel-commands.js"),
+    "/commands.html": path.join(ROOT_DIR, "src", "commands", "commands.html"),
+    "/src/commands/commands.html": path.join(ROOT_DIR, "src", "commands", "commands.html"),
+    "/src/shared/excel-commands.js": path.join(ROOT_DIR, "src", "shared", "excel-commands.js"),
+    "/shared/excel-commands.js": path.join(ROOT_DIR, "src", "shared", "excel-commands.js"),
+    "/manifest.prod.xml": path.join(ROOT_DIR, "manifest.prod.xml"),
+    "/assets/hyve-logo-white.png": path.join(ROOT_DIR, "assets", "hyve-logo-white.png"),
+    "/assets/icon-16.png": path.join(ROOT_DIR, "assets", "icon-16.png"),
+    "/assets/icon-32.png": path.join(ROOT_DIR, "assets", "icon-32.png"),
+    "/assets/icon-64.png": path.join(ROOT_DIR, "assets", "icon-64.png"),
+    "/assets/icon-80.png": path.join(ROOT_DIR, "assets", "icon-80.png"),
+    "/assets/icon-128.png": path.join(ROOT_DIR, "assets", "icon-128.png"),
+  };
+
   let filePath;
-  if (reqPath === "/index.html") {
-    filePath = path.join(__dirname, "index.html");
-  } else if (reqPath === "/taskpane.html") {
-    filePath = path.join(__dirname, "src", "taskpane", "taskpane.html");
-  } else if (reqPath === "/taskpane.css") {
-    filePath = path.join(__dirname, "src", "taskpane", "taskpane.css");
-  } else if (reqPath === "/taskpane.js") {
-    filePath = path.join(__dirname, "src", "taskpane", "taskpane.js");
-  } else if (reqPath === "/ollama-service.js") {
-    filePath = path.join(__dirname, "src", "taskpane", "ollama-service.js");
-  } else if (reqPath === "/excel-commands.js") {
-    filePath = path.join(__dirname, "src", "taskpane", "excel-commands.js");
-  } else if (reqPath.startsWith("/assets/")) {
-    filePath = path.join(__dirname, reqPath);
-  } else if (reqPath.startsWith("/src/")) {
-    filePath = path.join(__dirname, reqPath);
-  } else if (reqPath.startsWith("/shared/")) {
-    filePath = path.join(__dirname, "src", reqPath);
-  } else if (reqPath === "/manifest.xml") {
-    const prodManifestPath = path.join(__dirname, "manifest.prod.xml");
-    if (process.env.VERCEL && fs.existsSync(prodManifestPath)) {
+  if (reqPath === "/manifest.xml") {
+    const prodManifestPath = path.join(ROOT_DIR, "manifest.prod.xml");
+    const devManifestPath = path.join(ROOT_DIR, "manifest.xml");
+    const isCloudEnv = Boolean(process.env.VERCEL || process.env.VERCEL_ENV || process.env.AWS_LAMBDA_FUNCTION_NAME);
+    if (isCloudEnv && fs.existsSync(prodManifestPath)) {
       filePath = prodManifestPath;
     } else {
-      filePath = path.join(__dirname, "manifest.xml");
+      filePath = devManifestPath;
     }
+  } else if (staticRouteMap[reqPath]) {
+    filePath = staticRouteMap[reqPath];
+  } else if (reqPath.startsWith("/assets/")) {
+    filePath = path.join(ROOT_DIR, reqPath);
+  } else if (reqPath.startsWith("/src/")) {
+    filePath = path.join(ROOT_DIR, reqPath);
+  } else if (reqPath.startsWith("/shared/")) {
+    filePath = path.join(ROOT_DIR, "src", reqPath);
   } else {
     // Tenta em src/taskpane/ primeiro, depois na raiz
-    const taskpanePath = path.join(__dirname, "src", "taskpane", reqPath);
+    const taskpanePath = path.join(ROOT_DIR, "src", "taskpane", reqPath);
     if (fs.existsSync(taskpanePath)) {
       filePath = taskpanePath;
     } else {
-      filePath = path.join(__dirname, reqPath);
+      filePath = path.join(ROOT_DIR, reqPath);
     }
   }
 
@@ -171,16 +183,27 @@ function handleRequest(req, res) {
 
 export default handleRequest;
 
-// Inicia servidor local apenas fora do ambiente Serverless (ex: desenvolvimento local no Excel Desktop)
+// Inicia servidor local apenas quando executado diretamente via `node server.js` (npm start)
 import os from "node:os";
 
-if (!process.env.VERCEL) {
+const isServerless = Boolean(
+  process.env.VERCEL ||
+  process.env.VERCEL_ENV ||
+  process.env.AWS_LAMBDA_FUNCTION_NAME ||
+  process.env.VERCEL_INTROSPECTION_HANDLER
+);
+
+const isDirectExecution =
+  !isServerless &&
+  Boolean(process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url));
+
+if (isDirectExecution) {
   const homeDir = os.homedir();
   const msDevCertKey = path.join(homeDir, ".office-addin-dev-certs", "localhost.key");
   const msDevCertCrt = path.join(homeDir, ".office-addin-dev-certs", "localhost.crt");
 
-  let keyPath = path.join(__dirname, "certs", "localhost.key");
-  let certPath = path.join(__dirname, "certs", "localhost.crt");
+  let keyPath = path.join(ROOT_DIR, "certs", "localhost.key");
+  let certPath = path.join(ROOT_DIR, "certs", "localhost.crt");
 
   // Se os certificados oficiais do Office já foram instalados no sistema, usa eles com prioridade
   if (fs.existsSync(msDevCertKey) && fs.existsSync(msDevCertCrt)) {
