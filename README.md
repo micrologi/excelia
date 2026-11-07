@@ -243,7 +243,8 @@ excelia/
 │   ├── instalacao-excel-desktop.md
 │   └── manual-instalacao-qualquer-maquina.md
 ├── scripts/
-│   └── build-manifest.js        # Gerador automático do manifesto de produção
+│   ├── build-manifest.js        # Gerador automático do manifesto de produção
+│   └── dev-server.js            # Servidor HTTPS local com proxy integrado para Ollama
 ├── src/
 │   ├── shared/
 │   │   └── excel-commands.js    # Comandos e integração com a API Office.js
@@ -253,10 +254,10 @@ excelia/
 │       ├── taskpane.css         # Estilização do painel lateral
 │       ├── taskpane.html        # Interface principal do suplemento
 │       └── taskpane.js          # Controlador da interface e eventos do Excel
+├── index.html                   # Portal de suporte, tutorial e instalação (Identidade Hyve)
 ├── manifest.xml                 # Manifesto de desenvolvimento local (https://localhost:3000)
 ├── manifest.prod.xml            # Manifesto de produção
-├── package.json                 # Scripts e metadados do projeto
-└── server.js                    # Servidor HTTPS local com proxy integrado para Ollama
+└── package.json                 # Scripts e metadados do projeto
 ```
 
 ---

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = process.env.PORT || 3000;
 
 // Tipos MIME
@@ -127,7 +127,12 @@ function handleRequest(req, res) {
   } else if (reqPath.startsWith("/shared/")) {
     filePath = path.join(__dirname, "src", reqPath);
   } else if (reqPath === "/manifest.xml") {
-    filePath = path.join(__dirname, "manifest.xml");
+    const prodManifestPath = path.join(__dirname, "manifest.prod.xml");
+    if (process.env.VERCEL && fs.existsSync(prodManifestPath)) {
+      filePath = prodManifestPath;
+    } else {
+      filePath = path.join(__dirname, "manifest.xml");
+    }
   } else {
     // Tenta em src/taskpane/ primeiro, depois na raiz
     const taskpanePath = path.join(__dirname, "src", "taskpane", reqPath);
@@ -164,59 +169,63 @@ function handleRequest(req, res) {
   });
 }
 
-// Inicia servidor HTTPS (obrigatório para Office Add-ins no Excel Desktop)
+export default handleRequest;
+
+// Inicia servidor local apenas fora do ambiente Serverless (ex: desenvolvimento local no Excel Desktop)
 import os from "node:os";
 
-const homeDir = os.homedir();
-const msDevCertKey = path.join(homeDir, ".office-addin-dev-certs", "localhost.key");
-const msDevCertCrt = path.join(homeDir, ".office-addin-dev-certs", "localhost.crt");
+if (!process.env.VERCEL) {
+  const homeDir = os.homedir();
+  const msDevCertKey = path.join(homeDir, ".office-addin-dev-certs", "localhost.key");
+  const msDevCertCrt = path.join(homeDir, ".office-addin-dev-certs", "localhost.crt");
 
-let keyPath = path.join(__dirname, "certs", "localhost.key");
-let certPath = path.join(__dirname, "certs", "localhost.crt");
+  let keyPath = path.join(__dirname, "certs", "localhost.key");
+  let certPath = path.join(__dirname, "certs", "localhost.crt");
 
-// Se os certificados oficiais do Office já foram instalados no sistema, usa eles com prioridade
-if (fs.existsSync(msDevCertKey) && fs.existsSync(msDevCertCrt)) {
-  keyPath = msDevCertKey;
-  certPath = msDevCertCrt;
-}
+  // Se os certificados oficiais do Office já foram instalados no sistema, usa eles com prioridade
+  if (fs.existsSync(msDevCertKey) && fs.existsSync(msDevCertCrt)) {
+    keyPath = msDevCertKey;
+    certPath = msDevCertCrt;
+  }
 
-if (fs.existsSync(keyPath) && fs.existsSync(certPath)) {
-  const httpsOptions = {
-    key: fs.readFileSync(keyPath),
-    cert: fs.readFileSync(certPath)
-  };
+  if (fs.existsSync(keyPath) && fs.existsSync(certPath)) {
+    const httpsOptions = {
+      key: fs.readFileSync(keyPath),
+      cert: fs.readFileSync(certPath)
+    };
 
-  const server = https.createServer(httpsOptions, handleRequest);
-  server.on("error", (err) => {
-    if (err.code === "EADDRINUSE") {
-      console.error(`\n⚠️  A porta ${PORT} já está em uso por outro processo.`);
-      console.error(`   Para liberar a porta, execute: kill -9 $(lsof -t -i:${PORT})\n`);
-      process.exit(1);
-    } else {
-      throw err;
-    }
-  });
+    const server = https.createServer(httpsOptions, handleRequest);
+    server.on("error", (err) => {
+      if (err.code === "EADDRINUSE") {
+        console.error(`\n⚠️  A porta ${PORT} já está em uso por outro processo.`);
+        console.error(`   Para liberar a porta, execute: kill -9 $(lsof -t -i:${PORT})\n`);
+        process.exit(1);
+      } else {
+        throw err;
+      }
+    });
 
-  server.listen(PORT, () => {
-    console.log(`\n======================================================`);
-    console.log(`✨ Excelia Suplemento Desktop rodando em:`);
-    console.log(`   🔒 HTTPS: https://localhost:${PORT}/taskpane.html`);
-    console.log(`======================================================\n`);
-  });
-} else {
-  // Fallback HTTP se os certificados não existirem
-  const server = http.createServer(handleRequest);
-  server.on("error", (err) => {
-    if (err.code === "EADDRINUSE") {
-      console.error(`\n⚠️  A porta ${PORT} já está em uso por outro processo.`);
-      console.error(`   Para liberar a porta, execute: kill -9 $(lsof -t -i:${PORT})\n`);
-      process.exit(1);
-    } else {
-      throw err;
-    }
-  });
+    server.listen(PORT, () => {
+      console.log(`\n======================================================`);
+      console.log(`✨ Excelia Suplemento Desktop rodando em:`);
+      console.log(`   🔒 HTTPS: https://localhost:${PORT}/taskpane.html`);
+      console.log(`======================================================\n`);
+    });
+  } else {
+    // Fallback HTTP se os certificados não existirem
+    const server = http.createServer(handleRequest);
+    server.on("error", (err) => {
+      if (err.code === "EADDRINUSE") {
+        console.error(`\n⚠️  A porta ${PORT} já está em uso por outro processo.`);
+        console.error(`   Para liberar a porta, execute: kill -9 $(lsof -t -i:${PORT})\n`);
+        process.exit(1);
+      } else {
+        throw err;
+      }
+    });
 
-  server.listen(PORT, () => {
-    console.log(`Excelia rodando em modo HTTP: http://localhost:${PORT}/taskpane.html`);
-  });
+    server.listen(PORT, () => {
+      console.log(`Excelia rodando em modo HTTP: http://localhost:${PORT}/taskpane.html`);
+    });
+  }
 }
