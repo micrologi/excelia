@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="exceliaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#107C41" />
+      <stop offset="60%" stop-color="#0E6435" />
+      <stop offset="100%" stop-color="#074423" />
+    </linearGradient>
+    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Background Squircle -->
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#exceliaGrad)" filter="url(#shadow)"/>
+
+  <!-- Excel Sheet Grid Silhouette -->
+  <rect x="22" y="24" width="84" height="80" rx="8" fill="white" fill-opacity="0.08" stroke="white" stroke-opacity="0.2" stroke-width="2"/>
+  <line x1="22" y1="50" x2="106" y2="50" stroke="white" stroke-opacity="0.15" stroke-width="2"/>
+  <line x1="22" y1="76" x2="106" y2="76" stroke="white" stroke-opacity="0.15" stroke-width="2"/>
+  <line x1="50" y1="24" x2="50" y2="104" stroke="white" stroke-opacity="0.15" stroke-width="2"/>
+  <line x1="78" y1="24" x2="78" y2="104" stroke="white" stroke-opacity="0.15" stroke-width="2"/>
+
+  <!-- Bold 'X' shape styled like Excel with AI touch -->
+  <path d="M38 40 L60 64 L38 88 H48 L64 70 L80 88 H90 L68 64 L90 40 H80 L64 58 L48 40 Z" fill="#FFFFFF"/>
+
+  <!-- AI Sparkle/Star in top-right -->
+  <path d="M96 22 C96 29 101 34 108 34 C101 34 96 39 96 46 C96 39 91 34 84 34 C91 34 96 29 96 22 Z" fill="url(#sparkGrad)"/>
+</svg>

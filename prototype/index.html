@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excelia — Protótipo de Design & Experiência</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Office Ribbon Simulado -->
+  <header class="excel-ribbon">
+    <div class="ribbon-top">
+      <div class="excel-brand">
+        <svg class="excel-icon" viewBox="0 0 24 24" fill="none">
+          <rect width="24" height="24" rx="4" fill="#107C41"/>
+          <path d="M7 6L12 12L7 18H10L13.5 13.5L17 18H20L15 12L20 6H17L13.5 10.5L10 6H7Z" fill="white"/>
+        </svg>
+        <span class="excel-title">Relatório_Vendas_2026.xlsx — Excel</span>
+      </div>
+      <div class="top-search">
+        <input type="text" placeholder="Pesquisar recursos, ações e ajuda (Alt + Q)" readonly>
+      </div>
+      <div class="user-profile">
+        <span class="user-badge">MA</span>
+      </div>
+    </div>
+    <div class="ribbon-tabs">
+      <span class="tab">Arquivo</span>
+      <span class="tab active">Página Inicial</span>
+      <span class="tab">Inserir</span>
+      <span class="tab">Fórmulas</span>
+      <span class="tab">Dados</span>
+      <span class="tab">Revisão</span>
+      <span class="tab highlight-tab">✦ Excelia IA</span>
+    </div>
+  </header>
+
+  <!-- Workspace Principal dividido em Planilha + Painel Lateral -->
+  <main class="workspace-container">
+    <!-- LADO ESQUERDO: Planilha Excel -->
+    <section class="excel-sheet-view">
+      <!-- Barra de Fórmulas -->
+      <div class="formula-bar-container">
+        <div class="name-box" id="nameBox">A1:D8</div>
+        <div class="fx-icon">fx</div>
+        <input type="text" class="formula-input" id="formulaInput" value="" placeholder="Selecione células ou insira uma fórmula" readonly>
+      </div>
+
+      <!-- Grid da Planilha -->
+      <div class="sheet-grid-wrapper">
+        <table class="excel-grid" id="excelGrid">
+          <thead>
+            <tr>
+              <th class="corner-header"></th>
+              <th>A</th>
+              <th>B</th>
+              <th>C</th>
+              <th>D</th>
+              <th>E</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-row="1">
+              <td class="row-index">1</td>
+              <td class="cell header-cell" data-coord="A1">Região</td>
+              <td class="cell header-cell" data-coord="B1">Vendedor</td>
+              <td class="cell header-cell" data-coord="C1">Meta (R$)</td>
+              <td class="cell header-cell" data-coord="D1">Realizado (R$)</td>
+              <td class="cell header-cell" data-coord="E1">Comissão</td>
+            </tr>
+            <tr data-row="2">
+              <td class="row-index">2</td>
+              <td class="cell" data-coord="A2">Sudeste</td>
+              <td class="cell" data-coord="B2">Ana Silva</td>
+              <td class="cell num-cell" data-coord="C2">45.000</td>
+              <td class="cell num-cell highlight-target" data-coord="D2">52.400</td>
+              <td class="cell num-cell empty-calc" data-coord="E2">-</td>
+            </tr>
+            <tr data-row="3">
+              <td class="row-index">3</td>
+              <td class="cell" data-coord="A3">Sul</td>
+              <td class="cell" data-coord="B3">Carlos Maia</td>
+              <td class="cell num-cell" data-coord="C3">38.000</td>
+              <td class="cell num-cell highlight-target" data-coord="D3">41.200</td>
+              <td class="cell num-cell empty-calc" data-coord="E3">-</td>
+            </tr>
+            <tr data-row="4">
+              <td class="row-index">4</td>
+              <td class="cell" data-coord="A4">Nordeste</td>
+              <td class="cell" data-coord="B4">Mariana Costa</td>
+              <td class="cell num-cell" data-coord="C4">50.000</td>
+              <td class="cell num-cell highlight-target" data-coord="D4">63.800</td>
+              <td class="cell num-cell empty-calc" data-coord="E4">-</td>
+            </tr>
+            <tr data-row="5">
+              <td class="row-index">5</td>
+              <td class="cell" data-coord="A5">Centro-Oeste</td>
+              <td class="cell" data-coord="B5">Lucas Santos</td>
+              <td class="cell num-cell" data-coord="C5">30.000</td>
+              <td class="cell num-cell highlight-target" data-coord="D5">29.100</td>
+              <td class="cell num-cell empty-calc" data-coord="E5">-</td>
+            </tr>
+            <tr data-row="6">
+              <td class="row-index">6</td>
+              <td class="cell" data-coord="A6">Norte</td>
+              <td class="cell" data-coord="B6">Juliana Lima</td>
+              <td class="cell num-cell" data-coord="C6">25.000</td>
+              <td class="cell num-cell highlight-target" data-coord="D6">34.500</td>
+              <td class="cell num-cell empty-calc" data-coord="E6">-</td>
+            </tr>
+            <tr data-row="7">
+              <td class="row-index">7</td>
+              <td class="cell" data-coord="A7">Sudeste</td>
+              <td class="cell" data-coord="B7">Pedro Rocha</td>
+              <td class="cell num-cell" data-coord="C7">42.000</td>
+              <td class="cell num-cell highlight-target" data-coord="D7">48.900</td>
+              <td class="cell num-cell empty-calc" data-coord="E7">-</td>
+            </tr>
+            <tr data-row="8">
+              <td class="row-index">8</td>
+              <td class="cell total-cell" data-coord="A8">Total Geral</td>
+              <td class="cell total-cell" data-coord="B8">-</td>
+              <td class="cell total-cell num-cell" data-coord="C8">230.000</td>
+              <td class="cell total-cell num-cell" data-coord="D8">269.900</td>
+              <td class="cell total-cell num-cell" data-coord="E8" id="totalComissao">-</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Área onde o gráfico nativo inserido irá aparecer -->
+        <div class="sheet-chart-container" id="sheetChartCard" style="display: none;">
+          <div class="chart-header-bar">
+            <span class="chart-title-text" id="chartHeading">Comparativo: Meta vs Realizado por Vendedor</span>
+            <div class="chart-controls">
+              <button class="chart-btn-sm" id="btnToggleChartType" title="Alternar formato">Alternar Tipo</button>
+              <button class="chart-btn-close" id="btnCloseChart" title="Remover gráfico">×</button>
+            </div>
+          </div>
+          <div class="chart-body">
+            <canvas id="excelCanvasChart" height="230"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rodapé de Abas -->
+      <div class="sheet-tabs-footer">
+        <button class="sheet-tab active">Vendas 2026</button>
+        <button class="sheet-tab">Previsões</button>
+        <button class="sheet-tab">Parâmetros</button>
+        <button class="add-tab-btn">+</button>
+        <span class="status-ready">Pronto | 100% Zoom</span>
+      </div>
+    </section>
+
+    <!-- LADO DIREITO: O COMPLEMENTO EXCELIA (Taskpane) -->
+    <aside class="taskpane-sidebar">
+      <!-- Cabeçalho do Taskpane -->
+      <div class="taskpane-header">
+        <div class="taskpane-title-group">
+          <div class="brand-avatar">✦</div>
+          <div>
+            <h1 class="brand-name">Excelia</h1>
+            <p class="brand-subtitle">Inteligência Local para Planilhas</p>
+          </div>
+        </div>
+        <div class="status-pill connected" id="connectionStatus" title="Instância local ativa em http://localhost:11434">
+          <span class="status-dot"></span>
+          <span class="status-label">Online</span>
+        </div>
+      </div>
+
+      <!-- Seletor de Modelo do Ollama -->
+      <div class="model-picker-bar">
+        <label for="modelSelect">Modelo Ativo:</label>
+        <div class="select-wrapper">
+          <select id="modelSelect">
+            <option value="qwen2.5-coder:7b" selected>qwen2.5-coder:7b (Recomendado para fórmulas)</option>
+            <option value="llama3.2:3b">llama3.2:3b (Ultra Rápido)</option>
+            <option value="deepseek-r1:8b">deepseek-r1:8b (Raciocínio Analítico)</option>
+            <option value="mistral:7b">mistral:7b (Geral)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cartão de Contexto da Seleção Atual -->
+      <div class="context-card" id="contextCard">
+        <div class="context-header">
+          <span class="context-icon">▤</span>
+          <span class="context-title" id="contextRange">Seleção: A1:D8</span>
+          <span class="context-badge">Tabela de Vendas</span>
+        </div>
+        <p class="context-desc" id="contextDetails">6 registros com cabeçalhos: Região, Vendedor, Meta, Realizado.</p>
+      </div>
+
+      <!-- Sugestões Rápidas (Pills de Ação com 1 Clique) -->
+      <div class="quick-actions-section">
+        <div class="section-label">Sugestões de Ação para esta seleção:</div>
+        <div class="pills-scroll">
+          <button class="action-pill" data-prompt="Crie um gráfico de barras comparando Meta vs Realizado por vendedor">
+            📊 Gráfico Meta vs Realizado
+          </button>
+          <button class="action-pill" data-prompt="Calcule a comissão na coluna E: 5% sobre o Realizado se bater a meta, senão 2%">
+            ⚡ Calcular Comissão (Coluna E)
+          </button>
+          <button class="action-pill" data-prompt="Faça um diagnóstico executivo dos resultados de vendas destacando os destaques">
+            🔍 Diagnóstico Executivo
+          </button>
+          <button class="action-pill" data-prompt="Identifique o vendedor com maior superação percentual da meta">
+            🏆 Melhor Desempenho
+          </button>
+        </div>
+      </div>
+
+      <!-- Área de Conversação e Ações -->
+      <div class="chat-flow-container" id="chatFlow">
+        <!-- Mensagem de Boas-Vindas Inicial -->
+        <div class="chat-message assistant-message">
+          <div class="msg-header">
+            <span class="msg-author">Excelia</span>
+            <span class="msg-time">Agora</span>
+          </div>
+          <div class="msg-body">
+            Olá! Identifiquei a <strong>Tabela de Vendas (A1:D8)</strong>. 
+            Como posso ajudar você agora? Você pode pedir gráficos, fórmulas automáticas ou análises detalhadas.
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Input e Envio -->
+      <div class="taskpane-footer">
+        <form id="promptForm" class="prompt-form">
+          <div class="input-container">
+            <textarea 
+              id="promptInput" 
+              placeholder="Ex: Crie um gráfico comparativo, gere uma fórmula..." 
+              rows="1"
+            ></textarea>
+            <button type="submit" id="btnSend" class="send-btn" title="Enviar mensagem">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+        <div class="privacy-notice">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>Privacidade Total: Seus dados não saem deste computador.</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

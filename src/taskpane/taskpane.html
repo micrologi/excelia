@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excelia IA — Suplemento do Excel Desktop</title>
+  
+  <!-- Microsoft Office.js SDK oficial -->
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+
+  <!-- Google Fonts: Inter e JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body class="taskpane-body">
+
+  <!-- CABEÇALHO DO SUPLEMENTO -->
+  <header class="taskpane-header">
+    <div class="header-brand">
+      <div class="logo-box">
+        <svg viewBox="0 0 24 24" class="logo-icon" fill="none">
+          <rect width="24" height="24" rx="6" fill="#107C41"/>
+          <path d="M7 6L12 12L7 18H9.5L13.5 13.5L17.5 18H20L15 12L20 6H17.5L13.5 10.5L9.5 6H7Z" fill="white"/>
+        </svg>
+        <span class="sparkle-badge">✦</span>
+      </div>
+      <div class="title-meta">
+        <h1 class="brand-title">Excelia Copilot</h1>
+        <span class="brand-tag">IA Local Privada</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- Status do Ollama -->
+      <button class="status-pill" id="btnOpenConfig" title="Configurar Servidor Ollama e Modelo">
+        <span class="status-dot disconnected" id="ollamaStatusDot"></span>
+        <span class="model-name-label" id="lblCurrentModel">qwen2.5:7b</span>
+        <svg class="gear-icon" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- BARRA DE CONTEXTO EM TEMPO REAL DA PLANILHA -->
+  <div class="active-context-bar" id="activeContextBar">
+    <div class="context-info">
+      <span class="context-icon">📊</span>
+      <span class="context-sheet" id="lblActiveSheet">Planilha1</span>
+      <span class="context-divider">•</span>
+      <span class="context-range" id="lblActiveRange">A1:D8</span>
+    </div>
+    <div class="context-actions">
+      <button class="btn-context-refresh" id="btnRefreshSelection" title="Atualizar seleção atual da planilha">
+        <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12">
+          <path fill-rule="evenodd" d="M8 3a5 5 0 104.546 2.914.5.5 0 01.908-.417A6 6 0 118 2v1z"/>
+          <path d="M8 0a.5.5 0 01.5.5v3a.5.5 0 01-1 0v-3A.5.5 0 018 0z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- AVISO DE DESFAZER AÇÃO RECENTE -->
+  <div class="undo-toast hidden" id="undoToast">
+    <span class="undo-message" id="undoMessage">Fórmula inserida na célula.</span>
+    <button class="btn-undo-action" id="btnUndoAction">Desfazer (Ctrl+Z)</button>
+  </div>
+
+  <!-- CONTAINER DE MENSAGENS E INTERAÇÕES -->
+  <main class="chat-viewport" id="chatViewport">
+    
+    <!-- MENSAGEM DE BOAS-VINDAS E APRESENTAÇÃO -->
+    <div class="welcome-card" id="welcomeCard">
+      <div class="welcome-badge">✦ Assistente Inteligente</div>
+      <h2 class="welcome-title">Como posso acelerar sua planilha agora?</h2>
+      <p class="welcome-desc">
+        Estou integrado ao seu Excel Desktop e monitorando a seleção em tempo real. Peça fórmulas, gráficos nativos ou análises avançadas.
+      </p>
+
+      <!-- ATALHOS RÁPIDOS EM 1 CLIQUE -->
+      <div class="quick-prompts-grid">
+        <button class="prompt-chip" data-prompt="Crie uma fórmula PROCX para buscar dados da célula selecionada em outra tabela">
+          <span class="chip-icon">⚡</span>
+          <span class="chip-text">Fórmula PROCX inteligente</span>
+        </button>
+        <button class="prompt-chip" data-prompt="Analise os dados selecionados e crie o melhor gráfico nativo no Excel">
+          <span class="chip-icon">📊</span>
+          <span class="chip-text">Recomendar & Criar Gráfico</span>
+        </button>
+        <button class="prompt-chip" data-prompt="Audite a tabela selecionada procurando células vazias, erros ou duplicatas">
+          <span class="chip-icon">🧹</span>
+          <span class="chip-text">Auditar & Limpar Dados</span>
+        </button>
+        <button class="prompt-chip" data-prompt="Calcule a taxa de variação percentual mês a mês (MoM) para estes números">
+          <span class="chip-icon">📈</span>
+          <span class="chip-text">Calcular Variação %</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MENSAGENS DINÂMICAS DO CHAT VÃO AQUI -->
+    <div class="messages-container" id="messagesContainer"></div>
+  </main>
+
+  <!-- BARRA DE ENTRADA DO USUÁRIO -->
+  <footer class="input-dock">
+    <div class="input-card">
+      <textarea 
+        id="userInput" 
+        class="chat-textarea" 
+        placeholder="Pergunte sobre fórmulas, gráficos ou análise... (Shift + Enter para nova linha)"
+        rows="1"
+      ></textarea>
+      
+      <div class="dock-footer">
+        <div class="dock-meta">
+          <span class="active-badge" id="dockContextBadge">Seleção: A1:D8</span>
+        </div>
+        
+        <button class="btn-send" id="btnSend" title="Enviar comando">
+          <svg viewBox="0 0 20 20" fill="currentColor" class="send-icon">
+            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE CONFIGURAÇÃO DO OLLAMA & ESCOLHA DE MODELO -->
+  <div class="modal-backdrop hidden" id="configModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-box">
+          <span class="modal-icon">⚙️</span>
+          <div>
+            <h3 class="modal-title">Configurar Conexão do Ollama</h3>
+            <p class="modal-subtitle">Conecte seu assistente local com privacidade total</p>
+          </div>
+        </div>
+        <button class="btn-close-modal" id="btnCloseConfigModal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- CAMPO 1: ENDEREÇO DO SERVIDOR -->
+        <div class="config-field">
+          <label class="field-label" for="txtServerUrl">
+            Endereço do Servidor Ollama
+            <span class="tooltip-info" title="Geralmente http://localhost:11434 ou o IP da sua máquina na rede local">ⓘ</span>
+          </label>
+          <div class="input-with-button">
+            <input type="text" id="txtServerUrl" class="field-input" value="http://localhost:11434" placeholder="Ex: http://localhost:11434">
+            <button class="btn-secondary" id="btnTestConnection">Testar Conexão</button>
+          </div>
+          <div class="connection-feedback hidden" id="connectionFeedback">
+            <span class="feedback-icon" id="feedbackIcon">●</span>
+            <span class="feedback-text" id="feedbackText">Testando...</span>
+          </div>
+        </div>
+
+        <!-- AVISO DE AJUDA PARA CORS (CASO NECESSÁRIO) -->
+        <div class="cors-help-box hidden" id="corsHelpBox">
+          <div class="cors-header">
+            <span class="cors-alert-icon">⚠️</span>
+            <strong>Dica de Permissão (CORS):</strong>
+          </div>
+          <p class="cors-text">
+            O Ollama requer a permissão <code>OLLAMA_ORIGINS="*"</code> para responder ao suplemento do Excel Desktop.
+          </p>
+          <div class="command-copy-box">
+            <code id="cmdOllamaCors">OLLAMA_ORIGINS="*" ollama serve</code>
+            <button class="btn-copy-cmd" id="btnCopyCorsCmd" title="Copiar comando">Copiar</button>
+          </div>
+        </div>
+
+        <!-- CAMPO 2: SELETOR DE MODELO ATIVO -->
+        <div class="config-field">
+          <label class="field-label" for="selModel">
+            Modelo de IA Selecionado
+            <span class="model-count-tag" id="lblModelCount">detectando...</span>
+          </label>
+          <select id="selModel" class="field-select">
+            <option value="qwen2.5:7b">qwen2.5:7b (Recomendado para Planilhas)</option>
+            <option value="qwen2.5-coder:7b">qwen2.5-coder:7b (Especialista em Fórmulas)</option>
+            <option value="llama3.1:8b">llama3.1:8b (Equilibrado)</option>
+            <option value="deepseek-r1:8b">deepseek-r1:8b (Raciocínio & Auditoria)</option>
+          </select>
+          <small class="field-hint">Ou digite o nome de outro modelo instalado no seu Ollama:</small>
+          <input type="text" id="txtCustomModel" class="field-input small-input" placeholder="Ex: mistral:7b, gemma2:9b...">
+        </div>
+
+        <!-- GUIA EXPLÍCITO DE MODELOS RECOMENDADOS -->
+        <div class="recommendations-section">
+          <h4 class="recommendations-heading">
+            <span>🏆 Qual o melhor modelo para usar com o Excel?</span>
+          </h4>
+          <p class="recommendations-intro">
+            Para trabalhar com planilhas, o modelo precisa ser excelente em <strong>precisão matemática, sintaxe de fórmulas e retorno JSON</strong>:
+          </p>
+
+          <div class="models-guide-list">
+            
+            <!-- MODELO #1: QWEN 2.5 -->
+            <div class="model-guide-card highlighted">
+              <div class="card-top-row">
+                <span class="badge-champion">🥇 O MAIS RECOMENDADO</span>
+                <span class="model-id">qwen2.5:7b</span>
+              </div>
+              <p class="model-why">
+                <strong>Por que escolher:</strong> O Qwen 2.5 é o campeão absoluto para fórmulas do Excel. Não alucina funções, domina o português do Brasil com ponto e vírgula (<code>;</code>) e gera blocos de ação precisos para inserção em 1 clique.
+              </p>
+              <div class="card-bottom-row">
+                <code class="install-cmd">ollama run qwen2.5:7b</code>
+                <button class="btn-apply-model" data-model="qwen2.5:7b">Usar este</button>
+              </div>
+            </div>
+
+            <!-- MODELO #2: QWEN 2.5 CODER -->
+            <div class="model-guide-card">
+              <div class="card-top-row">
+                <span class="badge-secondary">🥈 ESPECIALISTA EM CÓDIGO</span>
+                <span class="model-id">qwen2.5-coder:7b</span>
+              </div>
+              <p class="model-why">
+                <strong>Por que escolher:</strong> Treinado com foco estrito em programação e lógica. Ideal para planilhas que usam fórmulas aninhadas e macros VBA/Office Scripts.
+              </p>
+              <div class="card-bottom-row">
+                <code class="install-cmd">ollama run qwen2.5-coder:7b</code>
+                <button class="btn-apply-model" data-model="qwen2.5-coder:7b">Usar este</button>
+              </div>
+            </div>
+
+            <!-- MODELO #3: LLAMA 3.1 -->
+            <div class="model-guide-card">
+              <div class="card-top-row">
+                <span class="badge-neutral">⚡ RÁPIDO & EXECUTIVO</span>
+                <span class="model-id">llama3.1:8b</span>
+              </div>
+              <p class="model-why">
+                <strong>Por que escolher:</strong> Extremamente fluido para redigir resumos executivos, pareceres sobre faturamento e insights de relatórios.
+              </p>
+              <div class="card-bottom-row">
+                <code class="install-cmd">ollama run llama3.1:8b</code>
+                <button class="btn-apply-model" data-model="llama3.1:8b">Usar este</button>
+              </div>
+            </div>
+
+            <!-- MODELO #4: DEEPSEEK R1 -->
+            <div class="model-guide-card">
+              <div class="card-top-row">
+                <span class="badge-neutral">🧠 AUDITORIA PROFUNDA</span>
+                <span class="model-id">deepseek-r1:8b</span>
+              </div>
+              <p class="model-why">
+                <strong>Por que escolher:</strong> Exibe a cadeia de raciocínio passo a passo antes de sugerir a solução. Excelente para conciliação contábil complexa.
+              </p>
+              <div class="card-bottom-row">
+                <code class="install-cmd">ollama run deepseek-r1:8b</code>
+                <button class="btn-apply-model" data-model="deepseek-r1:8b">Usar este</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- CAMPO 3: TEMPERATURA -->
+        <div class="config-field">
+          <div class="range-header">
+            <label class="field-label" for="rngTemp">Temperatura (Criatividade vs. Rigor)</label>
+            <span class="range-val" id="lblTempValue">0.2 (Rigoroso / Fórmulas)</span>
+          </div>
+          <input type="range" id="rngTemp" min="0" max="1" step="0.05" value="0.2" class="field-range">
+          <small class="field-hint">Mantenha baixo (0.1 a 0.3) para evitar erros de sintaxe em fórmulas matemáticas.</small>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" id="btnCancelConfig">Cancelar</button>
+        <button class="btn-primary" id="btnSaveConfig">Salvar Configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="taskpane.js"></script>
+</body>
+</html>
