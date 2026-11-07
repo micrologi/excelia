@@ -83,18 +83,26 @@ export class OllamaService {
     const cleanUrl = (serverUrl || this.config.serverUrl || "http://localhost:11434").replace(/\/$/, "");
     const isLocalhostServer =
       typeof window !== "undefined" &&
-      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+      (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1" ||
+        /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(window.location.hostname));
 
-    let isTargetLoopback = false;
+    let isTargetPrivateOrLoopback = false;
     try {
       const parsedTarget = new URL(cleanUrl);
-      isTargetLoopback =
-        parsedTarget.hostname === "localhost" ||
-        parsedTarget.hostname === "127.0.0.1" ||
-        parsedTarget.hostname === "::1";
+      const host = parsedTarget.hostname;
+      isTargetPrivateOrLoopback =
+        host === "localhost" ||
+        host === "127.0.0.1" ||
+        host === "::1" ||
+        host.endsWith(".local") ||
+        /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(host);
     } catch (_) {}
 
-    if (isLocalhostServer || !isTargetLoopback) {
+    // Usa o proxy /ollama apenas quando:
+    // 1) O próprio painel está rodando em servidor local/LAN (isLocalhostServer), OU
+    // 2) O destino do Ollama é um servidor público acessível pela nuvem (!isTargetPrivateOrLoopback)
+    if (isLocalhostServer || !isTargetPrivateOrLoopback) {
       return {
         url: `${window.location.origin}/ollama${apiPath}`,
         headers: {

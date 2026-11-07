@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Excel IA-10 | Central de Suporte, Tutorial e Instalação — HYVE</title>
-  <meta name="description" content="Suplemento oficial de Inteligência Artificial para Microsoft Excel com execução local privada via Ollama. Desenvolvido pela HYVE Tecnologia & Inteligência Artificial." />
+  <meta name="description"
+    content="Suplemento oficial de Inteligência Artificial para Microsoft Excel com execução local privada via Ollama. Desenvolvido pela HYVE Tecnologia & Inteligência Artificial." />
   <meta name="author" content="HYVE Tecnologia & Inteligência Artificial" />
   <link rel="icon" href="/assets/icon-32.png" type="image/png" />
 
   <!-- Google Fonts: Poppins, Montserrat & JetBrains Mono (Identidade Visual HYVE) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap"
+    rel="stylesheet" />
 
   <style>
     :root {
@@ -30,7 +34,9 @@
       --header-height: 84px;
     }
 
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -51,16 +57,22 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    img, svg {
+    img,
+    svg {
       max-width: 100%;
       display: block;
     }
 
-    h1, h2, h3, h4, .font-heading {
+    h1,
+    h2,
+    h3,
+    h4,
+    .font-heading {
       font-family: var(--font-heading);
     }
 
-    code, pre {
+    code,
+    pre {
       font-family: var(--font-mono);
     }
 
@@ -297,7 +309,7 @@
       z-index: 2;
     }
 
-    .hero-grid > * {
+    .hero-grid>* {
       min-width: 0;
     }
 
@@ -883,16 +895,20 @@
 
     /* ================= BREAKPOINTS RESPONSIVOS ================= */
     @media (max-width: 1080px) {
+
       .nav-links,
       .header-cta {
         display: none;
       }
+
       .mobile-menu-toggle {
         display: inline-flex;
       }
+
       .hero-grid {
         grid-template-columns: 1fr;
       }
+
       .footer-grid {
         grid-template-columns: 1fr 1fr;
       }
@@ -995,6 +1011,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <!-- CABEÇALHO COM IDENTIDADE VISUAL HYVE -->
@@ -1030,10 +1047,12 @@
 
       <!-- Botão Menu Mobile -->
       <button class="mobile-menu-toggle" id="btnMobileMenu" aria-label="Abrir menu de navegação" aria-expanded="false">
-        <svg id="iconMenuOpen" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <svg id="iconMenuOpen" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round">
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
-        <svg id="iconMenuClose" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display: none;">
+        <svg id="iconMenuClose" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" style="display: none;">
           <path d="M18 6L6 18M6 6l12 12" />
         </svg>
       </button>
@@ -1047,7 +1066,8 @@
         <a href="#instalacao" class="mobile-nav-link">Manual de Instalação</a>
         <a href="#solucao-problemas" class="mobile-nav-link">Solução de Problemas</a>
         <a href="/taskpane.html" class="mobile-nav-link">Abrir Painel do Suplemento</a>
-        <a href="https://hyve.ia.br" target="_blank" rel="noopener" class="mobile-nav-link">Sobre a Hyve (hyve.ia.br)</a>
+        <a href="https://hyve.ia.br" target="_blank" rel="noopener" class="mobile-nav-link">Sobre a Hyve
+          (hyve.ia.br)</a>
       </nav>
       <div class="mobile-drawer-actions">
         <a href="/manifest.xml" download="manifest.xml" class="btn-pill-white">
@@ -1069,7 +1089,10 @@
           Inteligência Artificial privada e nativa <span>dentro da sua planilha.</span>
         </h1>
         <p class="hero-subtitle">
-          O <strong>Excel IA-10</strong> é o copiloto corporativo desenvolvido pela <a href="https://hyve.ia.br" target="_blank" rel="noopener" style="text-decoration: underline;">Hyve</a> que conecta o Microsoft Excel diretamente a modelos locais via Ollama — gerando fórmulas avançadas, gráficos nativos e auditoria de dados sem custo por token e com privacidade absoluta.
+          O <strong>Excel IA-10</strong> é o copiloto corporativo desenvolvido pela <a href="https://hyve.ia.br"
+            target="_blank" rel="noopener" style="text-decoration: underline;">Hyve</a> que conecta o Microsoft Excel
+          diretamente a modelos locais via Ollama — gerando fórmulas avançadas, gráficos nativos e auditoria de dados
+          sem custo por token e com privacidade absoluta.
         </p>
 
         <div class="hero-actions">
@@ -1087,7 +1110,8 @@
         <div class="hero-meta-badges">
           <div class="hero-meta-item">✓ <strong>100% Privado</strong> (Dados locais)</div>
           <div class="hero-meta-item">✓ <strong>Excel Desktop & Web</strong> (Windows e Mac)</div>
-          <div class="hero-meta-item">✓ <strong>Fórmulas PT-BR</strong> (<code>=PROCX</code>, <code>=SOMASES</code>)</div>
+          <div class="hero-meta-item">✓ <strong>Fórmulas PT-BR</strong> (<code>=PROCX</code>, <code>=SOMASES</code>)
+          </div>
         </div>
       </div>
 
@@ -1101,7 +1125,8 @@
               <div style="font-size: 12px; color: var(--color-bege-claro);">Pronto para instalação imediata</div>
             </div>
           </div>
-          <span style="font-size: 11px; background: rgba(34,197,94,0.2); color: #86efac; padding: 4px 10px; border-radius: 999px; font-weight: 600;">
+          <span
+            style="font-size: 11px; background: rgba(34,197,94,0.2); color: #86efac; padding: 4px 10px; border-radius: 999px; font-weight: 600;">
             v1.0 Oficial
           </span>
         </div>
@@ -1116,7 +1141,8 @@
         <div class="preview-QuickInstall">
           <span class="preview-QuickInstall-label">⚡ Instalação Rápida no macOS (1 comando no Terminal)</span>
           <div class="code-block" style="margin: 6px 0 0; background: rgba(0,0,0,0.45);">
-            <code id="heroMacCmd">mkdir -p ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef && curl -sL /manifest.xml -o ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/manifest.xml && echo "✓ Excel IA-10 instalado com sucesso!"</code>
+            <code
+              id="heroMacCmd">mkdir -p ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef && curl -sL /manifest.xml -o ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/manifest.xml && echo "✓ Excel IA-10 instalado com sucesso!"</code>
             <button class="btn-copy" data-copy-target="heroMacCmd">Copiar</button>
           </div>
         </div>
@@ -1133,7 +1159,8 @@
           Projetado para elevar a <span>produtividade, precisão e eficiência</span> no Excel.
         </h2>
         <p class="section-desc">
-          O Excel IA-10 lê o contexto da seleção ativa da sua planilha em tempo real (cabeçalhos, dimensões e amostra de linhas) para entregar respostas prontas para execução.
+          O Excel IA-10 lê o contexto da seleção ativa da sua planilha em tempo real (cabeçalhos, dimensões e amostra de
+          linhas) para entregar respostas prontas para execução.
         </p>
       </div>
 
@@ -1143,7 +1170,9 @@
           <div class="hyve-card-icon">⚡</div>
           <h3>Fórmulas em 1 Clique (PT-BR)</h3>
           <p>
-            Cria fórmulas complexas como <code>=PROCX</code>, <code>=SOMASES</code>, <code>=SE</code> e <code>=ÍNDICE/CORRESP</code> com ponto e vírgula (<code>;</code>). Insira na célula ativa ou preencha a coluna inteira com auto-ajuste de referências relativas.
+            Cria fórmulas complexas como <code>=PROCX</code>, <code>=SOMASES</code>, <code>=SE</code> e
+            <code>=ÍNDICE/CORRESP</code> com ponto e vírgula (<code>;</code>). Insira na célula ativa ou preencha a
+            coluna inteira com auto-ajuste de referências relativas.
           </p>
         </div>
 
@@ -1152,7 +1181,8 @@
           <div class="hyve-card-icon">📊</div>
           <h3>Gráficos Nativos Instantâneos</h3>
           <p>
-            Recomenda e insere gráficos nativos do Excel (Colunas Agrupadas, Barras, Linhas, Pizza, Rosca e Área) diretamente sobre os dados selecionados na planilha.
+            Recomenda e insere gráficos nativos do Excel (Colunas Agrupadas, Barras, Linhas, Pizza, Rosca e Área)
+            diretamente sobre os dados selecionados na planilha.
           </p>
         </div>
 
@@ -1161,7 +1191,8 @@
           <div class="hyve-card-icon">🧹</div>
           <h3>Auditoria & Formatação Executiva</h3>
           <p>
-            Audita tabelas em busca de inconsistências, ajusta automaticamente a largura das colunas e aplica formatação profissional com cabeçalho destacado e linhas zebradas.
+            Audita tabelas em busca de inconsistências, ajusta automaticamente a largura das colunas e aplica formatação
+            profissional com cabeçalho destacado e linhas zebradas.
           </p>
         </div>
 
@@ -1170,7 +1201,8 @@
           <div class="hyve-card-icon">🔒</div>
           <h3>Privacidade Corporativa (Ollama)</h3>
           <p>
-            Processamento 100% local na máquina do usuário ou em servidor interno da empresa. Dados financeiros, contábeis e estratégicos nunca saem do seu controle.
+            Processamento 100% local na máquina do usuário ou em servidor interno da empresa. Dados financeiros,
+            contábeis e estratégicos nunca saem do seu controle.
           </p>
         </div>
 
@@ -1179,7 +1211,8 @@
           <div class="hyve-card-icon">🛠️</div>
           <h3>Diagnóstico Inteligente de Erros</h3>
           <p>
-            Todas as mensagens do sistema são apresentadas em Português do Brasil acompanhadas de instruções passo a passo sobre como corrigir qualquer eventualidade.
+            Todas as mensagens do sistema são apresentadas em Português do Brasil acompanhadas de instruções passo a
+            passo sobre como corrigir qualquer eventualidade.
           </p>
         </div>
 
@@ -1188,7 +1221,8 @@
           <div class="hyve-card-icon">↩️</div>
           <h3>Reversão Segura (Desfazer)</h3>
           <p>
-            Guarda automaticamente o estado anterior das células antes de aplicar qualquer fórmula, permitindo desfazer a alteração diretamente pelo painel lateral.
+            Guarda automaticamente o estado anterior das células antes de aplicar qualquer fórmula, permitindo desfazer
+            a alteração diretamente pelo painel lateral.
           </p>
         </div>
       </div>
@@ -1204,7 +1238,8 @@
           Qual o melhor modelo do Ollama <span>para usar com o Excel?</span>
         </h2>
         <p class="section-desc">
-          Selecionamos os modelos com melhor desempenho em matemática, sintaxe de fórmulas em Português do Brasil e geração estruturada de comandos.
+          Selecionamos os modelos com melhor desempenho em matemática, sintaxe de fórmulas em Português do Brasil e
+          geração estruturada de comandos.
         </p>
       </div>
 
@@ -1222,7 +1257,8 @@
             <tr>
               <td data-label="Modelo"><strong><code>qwen3.5:4b</code></strong></td>
               <td data-label="Classificação"><span class="badge-rank">🥇 Recomendado #1</span></td>
-              <td data-label="Destaque">Excelente velocidade e altíssima precisão em sintaxe de fórmulas do Excel (<code>=PROCX</code>, <code>=SOMASES</code>) em Português.</td>
+              <td data-label="Destaque">Excelente velocidade e altíssima precisão em sintaxe de fórmulas do Excel
+                (<code>=PROCX</code>, <code>=SOMASES</code>) em Português.</td>
               <td data-label="Comando no Terminal">
                 <div class="code-block" style="margin: 0; padding: 8px 12px;">
                   <code id="cmdModel1">ollama run qwen3.5:4b</code>
@@ -1233,7 +1269,8 @@
             <tr>
               <td data-label="Modelo"><strong><code>qwen2.5:7b</code></strong></td>
               <td data-label="Classificação"><span class="badge-rank">🥈 Campeão de Planilhas</span></td>
-              <td data-label="Destaque">Altíssima precisão matemática, domínio de funções complexas e geração consistente de cards de ação em 1 clique.</td>
+              <td data-label="Destaque">Altíssima precisão matemática, domínio de funções complexas e geração
+                consistente de cards de ação em 1 clique.</td>
               <td data-label="Comando no Terminal">
                 <div class="code-block" style="margin: 0; padding: 8px 12px;">
                   <code id="cmdModel2">ollama run qwen2.5:7b</code>
@@ -1244,7 +1281,8 @@
             <tr>
               <td data-label="Modelo"><strong><code>qwen2.5-coder:7b</code></strong></td>
               <td data-label="Classificação"><span class="badge-rank secondary">💻 Especialista em Lógica</span></td>
-              <td data-label="Destaque">Refinado especificamente para lógica pura, fórmulas aninhadas avançadas e automações de planilhas.</td>
+              <td data-label="Destaque">Refinado especificamente para lógica pura, fórmulas aninhadas avançadas e
+                automações de planilhas.</td>
               <td data-label="Comando no Terminal">
                 <div class="code-block" style="margin: 0; padding: 8px 12px;">
                   <code id="cmdModel3">ollama run qwen2.5-coder:7b</code>
@@ -1255,7 +1293,8 @@
             <tr>
               <td data-label="Modelo"><strong><code>llama3.1:8b</code></strong></td>
               <td data-label="Classificação"><span class="badge-rank secondary">⚡ Executivo & Analítico</span></td>
-              <td data-label="Destaque">Ótimo para interpretação de indicadores de negócio, resumos executivos de faturamento e insights descritivos.</td>
+              <td data-label="Destaque">Ótimo para interpretação de indicadores de negócio, resumos executivos de
+                faturamento e insights descritivos.</td>
               <td data-label="Comando no Terminal">
                 <div class="code-block" style="margin: 0; padding: 8px 12px;">
                   <code id="cmdModel4">ollama run llama3.1:8b</code>
@@ -1266,7 +1305,8 @@
             <tr>
               <td data-label="Modelo"><strong><code>deepseek-r1:8b</code></strong></td>
               <td data-label="Classificação"><span class="badge-rank secondary">🧠 Auditoria Profunda</span></td>
-              <td data-label="Destaque">Modelo de raciocínio passo a passo, ideal para auditar planilhas com conciliações contábeis complexas.</td>
+              <td data-label="Destaque">Modelo de raciocínio passo a passo, ideal para auditar planilhas com
+                conciliações contábeis complexas.</td>
               <td data-label="Comando no Terminal">
                 <div class="code-block" style="margin: 0; padding: 8px 12px;">
                   <code id="cmdModel5">ollama run deepseek-r1:8b</code>
@@ -1289,7 +1329,8 @@
           Manual Completo de Instalação <span>em Qualquer Máquina e Lugar</span>
         </h2>
         <p class="section-desc">
-          Siga o guia abaixo para instalar o suplemento no Windows, macOS, Excel para Web ou implantar centralmente para toda a sua empresa. Não é necessário instalar Node.js nem baixar código-fonte.
+          Siga o guia abaixo para instalar o suplemento no Windows, macOS, Excel para Web ou implantar centralmente para
+          toda a sua empresa. Não é necessário instalar Node.js nem baixar código-fonte.
         </p>
       </div>
 
@@ -1308,9 +1349,14 @@
           </div>
 
           <ol class="ordered-list">
-            <li>Baixe e instale o Ollama em <a href="https://ollama.com/download" target="_blank" rel="noopener" style="color: var(--color-excel-green); font-weight: 700; text-decoration: underline;">ollama.com/download</a>.</li>
-            <li>Baixe o modelo recomendado no terminal: <code>ollama run qwen3.5:4b</code> (ou <code>ollama run qwen2.5:7b</code>).</li>
-            <li>Libere a permissão de conexão (<code>OLLAMA_ORIGINS="*"</code>) conforme o sistema operacional da sua máquina:</li>
+            <li>Baixe e instale o Ollama em <a href="https://ollama.com/download" target="_blank" rel="noopener"
+                style="color: var(--color-excel-green); font-weight: 700; text-decoration: underline;">ollama.com/download</a>.
+            </li>
+            <li>Baixe o modelo recomendado no terminal: <code>ollama run qwen3.5:4b</code> (ou
+              <code>ollama run qwen2.5:7b</code>).
+            </li>
+            <li>Libere a permissão de conexão (<code>OLLAMA_ORIGINS="*"</code>) conforme o sistema operacional da sua
+              máquina:</li>
           </ol>
 
           <div class="os-grid">
@@ -1369,10 +1415,12 @@
           </div>
 
           <p style="margin-bottom: 18px;">
-            Clique no botão abaixo para baixar diretamente o arquivo <strong><code>manifest.xml</code></strong> oficial de produção:
+            Clique no botão abaixo para baixar diretamente o arquivo <strong><code>manifest.xml</code></strong> oficial
+            de produção:
           </p>
           <div class="manifest-download-bar">
-            <a href="/manifest.xml" download="manifest.xml" class="btn-pill-white" style="background: var(--color-cinza-medio); color: #fff; padding: 14px 28px; font-size: 14px;">
+            <a href="/manifest.xml" download="manifest.xml" class="btn-pill-white"
+              style="background: var(--color-cinza-medio); color: #fff; padding: 14px 28px; font-size: 14px;">
               ⬇ Baixar manifest.xml Oficial
             </a>
             <span style="font-size: 13px; color: var(--color-cinza-amendoa);">
@@ -1394,10 +1442,15 @@
           </div>
 
           <ol class="ordered-list">
-            <li>Acesse <a href="https://excel.office.com" target="_blank" rel="noopener" style="text-decoration: underline; font-weight: 600;">excel.office.com</a> e abra uma planilha.</li>
-            <li>No menu superior, clique na aba <strong>Inserir</strong> (<em>Insert</em>) &gt; <strong>Suplementos</strong> (<em>Add-ins</em>) ou <strong>Meus Suplementos</strong>.</li>
-            <li>Clique em <strong>Gerenciar Meus Suplementos</strong> (canto superior direito) &gt; <strong>Carregar Meu Suplemento</strong> (<em>Upload My Add-in</em>).</li>
-            <li>Clique em <strong>Procurar...</strong>, selecione o arquivo <code>manifest.xml</code> baixado no Passo 02 e clique em <strong>Carregar</strong>.</li>
+            <li>Acesse <a href="https://excel.office.com" target="_blank" rel="noopener"
+                style="text-decoration: underline; font-weight: 600;">excel.office.com</a> e abra uma planilha.</li>
+            <li>No menu superior, clique na aba <strong>Inserir</strong> (<em>Insert</em>) &gt;
+              <strong>Suplementos</strong> (<em>Add-ins</em>) ou <strong>Meus Suplementos</strong>.
+            </li>
+            <li>Clique em <strong>Gerenciar Meus Suplementos</strong> (canto superior direito) &gt; <strong>Carregar Meu
+                Suplemento</strong> (<em>Upload My Add-in</em>).</li>
+            <li>Clique em <strong>Procurar...</strong>, selecione o arquivo <code>manifest.xml</code> baixado no Passo
+              02 e clique em <strong>Carregar</strong>.</li>
             <li>O botão <strong>Abrir Excel IA-10</strong> aparecerá imediatamente na faixa de opções do seu Excel.</li>
           </ol>
         </div>
@@ -1415,14 +1468,28 @@
           </div>
 
           <ol class="ordered-list">
-            <li>Crie uma pasta no seu computador (por exemplo: <code>C:\ExcelIA10Addin</code>) e salve o arquivo <code>manifest.xml</code> dentro dela.</li>
-            <li>Clique com o botão direito na pasta <code>C:\ExcelIA10Addin</code> &gt; <strong>Propriedades</strong> &gt; aba <strong>Compartilhamento</strong> &gt; clique em <strong>Compartilhar...</strong>.</li>
-            <li>Selecione o seu usuário, clique em <strong>Compartilhar</strong> e copie o caminho de rede exibido (exemplo: <code>\\NOME-DO-SEU-PC\ExcelIA10Addin</code>).</li>
-            <li>Abra o <strong>Microsoft Excel Desktop</strong> e acesse <strong>Arquivo</strong> &gt; <strong>Opções</strong> &gt; <strong>Central de Confiabilidade</strong> &gt; <strong>Configurações da Central de Confiabilidade...</strong>.</li>
-            <li>No menu lateral esquerdo, clique em <strong>Catálogos de Suplementos Confiáveis</strong> (<em>Trusted Add-in Catalogs</em>).</li>
-            <li>No campo <strong>URL do catálogo</strong>, cole o caminho de rede (<code>\\NOME-DO-SEU-PC\ExcelIA10Addin</code>) e clique em <strong>Adicionar catálogo</strong>.</li>
-            <li>Marque a caixa <strong>Mostrar no Menu</strong> (<em>Show in Menu</em>), clique em <strong>OK</strong> e <strong>reinicie o Excel</strong>.</li>
-            <li>Ao reabrir o Excel, vá em <strong>Inserir</strong> &gt; <strong>Meus Suplementos</strong> &gt; aba <strong>Pasta Compartilhada</strong>, selecione <strong>Excel IA-10 — Copiloto de Planilhas</strong> e clique em <strong>Adicionar</strong>.</li>
+            <li>Crie uma pasta no seu computador (por exemplo: <code>C:\ExcelIA10Addin</code>) e salve o arquivo
+              <code>manifest.xml</code> dentro dela.
+            </li>
+            <li>Clique com o botão direito na pasta <code>C:\ExcelIA10Addin</code> &gt; <strong>Propriedades</strong>
+              &gt; aba <strong>Compartilhamento</strong> &gt; clique em <strong>Compartilhar...</strong>.</li>
+            <li>Selecione o seu usuário, clique em <strong>Compartilhar</strong> e copie o caminho de rede exibido
+              (exemplo: <code>\\NOME-DO-SEU-PC\ExcelIA10Addin</code>).</li>
+            <li>Abra o <strong>Microsoft Excel Desktop</strong> e acesse <strong>Arquivo</strong> &gt;
+              <strong>Opções</strong> &gt; <strong>Central de Confiabilidade</strong> &gt; <strong>Configurações da
+                Central de Confiabilidade...</strong>.
+            </li>
+            <li>No menu lateral esquerdo, clique em <strong>Catálogos de Suplementos Confiáveis</strong> (<em>Trusted
+                Add-in Catalogs</em>).</li>
+            <li>No campo <strong>URL do catálogo</strong>, cole o caminho de rede
+              (<code>\\NOME-DO-SEU-PC\ExcelIA10Addin</code>) e clique em <strong>Adicionar catálogo</strong>.</li>
+            <li>Marque a caixa <strong>Mostrar no Menu</strong> (<em>Show in Menu</em>), clique em <strong>OK</strong> e
+              <strong>reinicie o Excel</strong>.
+            </li>
+            <li>Ao reabrir o Excel, vá em <strong>Inserir</strong> &gt; <strong>Meus Suplementos</strong> &gt; aba
+              <strong>Pasta Compartilhada</strong>, selecione <strong>Excel IA-10 — Copiloto de Planilhas</strong> e
+              clique em <strong>Adicionar</strong>.
+            </li>
           </ol>
         </div>
 
@@ -1443,15 +1510,20 @@
             Feche o Excel caso esteja aberto, abra o aplicativo <strong>Terminal</strong> no Mac e execute:
           </p>
           <div class="code-block">
-            <code id="stepMacCmd">mkdir -p ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef && curl -sL /manifest.xml -o ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/manifest.xml && echo "✓ Excel IA-10 instalado com sucesso no Excel!"</code>
+            <code
+              id="stepMacCmd">mkdir -p ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef && curl -sL /manifest.xml -o ~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/manifest.xml && echo "✓ Excel IA-10 instalado com sucesso no Excel!"</code>
             <button class="btn-copy" data-copy-target="stepMacCmd">Copiar</button>
           </div>
 
           <h4 style="margin: 22px 0 8px;">Opção B: Instalação Manual pelo Finder</h4>
           <ol class="ordered-list">
-            <li>No Finder, pressione <code>Cmd + Shift + G</code> (Ir para a Pasta) e digite: <code>~/Library/Containers/com.microsoft.Excel/Data/Documents/wef</code></li>
+            <li>No Finder, pressione <code>Cmd + Shift + G</code> (Ir para a Pasta) e digite:
+              <code>~/Library/Containers/com.microsoft.Excel/Data/Documents/wef</code>
+            </li>
             <li>Cole o arquivo <code>manifest.xml</code> dentro da pasta <code>wef</code> e abra o Microsoft Excel.</li>
-            <li>No Excel, vá em <strong>Inserir</strong> &gt; seta ao lado de <strong>Meus Suplementos</strong> &gt; selecione <strong>Excel IA-10</strong> (ou clique na aba dedicada <strong>✦ Excel IA-10</strong> no topo do Excel).</li>
+            <li>No Excel, vá em <strong>Inserir</strong> &gt; seta ao lado de <strong>Meus Suplementos</strong> &gt;
+              selecione <strong>Excel IA-10</strong> (ou clique na aba dedicada <strong>✦ Excel IA-10</strong> no topo
+              do Excel).</li>
           </ol>
         </div>
 
@@ -1468,11 +1540,16 @@
           </div>
 
           <ol class="ordered-list">
-            <li>Acesse o <a href="https://admin.microsoft.com" target="_blank" rel="noopener" style="text-decoration: underline; font-weight: 600;">Centro de Administração do Microsoft 365</a>.</li>
-            <li>No menu lateral, acesse <strong>Configurações</strong> &gt; <strong>Aplicativos Integrados</strong> (<em>Integrated apps</em>) &gt; <strong>Suplementos</strong> (<em>Add-ins</em>).</li>
-            <li>Clique em <strong>Implantar Suplemento</strong> (<em>Deploy Add-in</em>) &gt; <strong>Avançar</strong> &gt; <strong>Carregar aplicativos personalizados</strong>.</li>
-            <li>Escolha a opção de carregar o arquivo <code>manifest.xml</code> (ou informe a URL direta do manifesto).</li>
-            <li>Selecione os usuários ou departamentos que receberão o suplemento e conclua. O Excel IA-10 aparecerá automaticamente no Excel de toda a equipe.</li>
+            <li>Acesse o <a href="https://admin.microsoft.com" target="_blank" rel="noopener"
+                style="text-decoration: underline; font-weight: 600;">Centro de Administração do Microsoft 365</a>.</li>
+            <li>No menu lateral, acesse <strong>Configurações</strong> &gt; <strong>Aplicativos Integrados</strong>
+              (<em>Integrated apps</em>) &gt; <strong>Suplementos</strong> (<em>Add-ins</em>).</li>
+            <li>Clique em <strong>Implantar Suplemento</strong> (<em>Deploy Add-in</em>) &gt; <strong>Avançar</strong>
+              &gt; <strong>Carregar aplicativos personalizados</strong>.</li>
+            <li>Escolha a opção de carregar o arquivo <code>manifest.xml</code> (ou informe a URL direta do manifesto).
+            </li>
+            <li>Selecione os usuários ou departamentos que receberão o suplemento e conclua. O Excel IA-10 aparecerá
+              automaticamente no Excel de toda a equipe.</li>
           </ol>
         </div>
 
@@ -1489,7 +1566,8 @@
           Solução Rápida de <span>Problemas Comuns</span>
         </h2>
         <p class="section-desc">
-          Encontrou algum aviso ao conectar o Ollama ou aplicar uma ação na planilha? Veja a causa e como corrigir imediatamente:
+          Encontrou algum aviso ao conectar o Ollama ou aplicar uma ação na planilha? Veja a causa e como corrigir
+          imediatamente:
         </p>
       </div>
 
@@ -1500,10 +1578,13 @@
             <span>Erro de conexão ou bloqueio de permissão (CORS) ao clicar em "Testar Conexão"</span>
           </div>
           <p class="trouble-cause">
-            <strong>Causa:</strong> O aplicativo Ollama está fechado na máquina ou foi iniciado sem a variável de ambiente <code>OLLAMA_ORIGINS="*"</code>.
+            <strong>Causa:</strong> O aplicativo Ollama está fechado na máquina ou foi iniciado sem a variável de
+            ambiente <code>OLLAMA_ORIGINS="*"</code>.
           </p>
           <div class="trouble-fix">
-            <strong>Como corrigir:</strong> Siga o Passo 01 deste guia para definir <code>OLLAMA_ORIGINS="*"</code> no seu sistema operacional, feche completamente o Ollama na bandeja do sistema/barra de menus e abra-o novamente.
+            <strong>Como corrigir:</strong> Siga o Passo 01 deste guia para definir <code>OLLAMA_ORIGINS="*"</code> no
+            seu sistema operacional, feche completamente o Ollama na bandeja do sistema/barra de menus e abra-o
+            novamente.
           </div>
         </div>
 
@@ -1513,10 +1594,13 @@
             <span>Modelo não encontrado no servidor Ollama (Erro 404)</span>
           </div>
           <p class="trouble-cause">
-            <strong>Causa:</strong> O modelo selecionado nas configurações ainda não foi baixado no Ollama deste computador.
+            <strong>Causa:</strong> O modelo selecionado nas configurações ainda não foi baixado no Ollama deste
+            computador.
           </p>
           <div class="trouble-fix">
-            <strong>Como corrigir:</strong> Abra o terminal e execute <code>ollama pull qwen3.5:4b</code> (ou <code>ollama pull qwen2.5:7b</code>), ou clique no ícone de engrenagem (⚙️) no topo do painel do Excel IA-10 para escolher outro modelo já instalado.
+            <strong>Como corrigir:</strong> Abra o terminal e execute <code>ollama pull qwen3.5:4b</code> (ou
+            <code>ollama pull qwen2.5:7b</code>), ou clique no ícone de engrenagem (⚙️) no topo do painel do Excel IA-10
+            para escolher outro modelo já instalado.
           </div>
         </div>
 
@@ -1526,23 +1610,30 @@
             <span>Erro ao inserir fórmula: "Uma célula está em modo de edição no Excel"</span>
           </div>
           <p class="trouble-cause">
-            <strong>Causa:</strong> O cursor de texto está piscando dentro de uma célula da planilha (modo de edição ativo), o que bloqueia temporariamente a gravação externa no Excel.
+            <strong>Causa:</strong> O cursor de texto está piscando dentro de uma célula da planilha (modo de edição
+            ativo), o que bloqueia temporariamente a gravação externa no Excel.
           </p>
           <div class="trouble-fix">
-            <strong>Como corrigir:</strong> Clique em qualquer célula da planilha, pressione a tecla <strong>ESC</strong> ou <strong>Enter</strong> no teclado para sair do modo de edição e clique novamente em "Inserir na Célula".
+            <strong>Como corrigir:</strong> Clique em qualquer célula da planilha, pressione a tecla
+            <strong>ESC</strong> ou <strong>Enter</strong> no teclado para sair do modo de edição e clique novamente em
+            "Inserir na Célula".
           </div>
         </div>
 
         <div class="trouble-card">
           <div class="trouble-symptom">
             <span>⚠️</span>
-            <span>No Excel Desktop para Mac, o Ollama local responde no navegador mas não conecta pelo painel remoto</span>
+            <span>No Excel Desktop para Mac, o Ollama local responde no navegador mas não conecta pelo painel
+              remoto</span>
           </div>
           <p class="trouble-cause">
-            <strong>Causa:</strong> O WebView nativo do macOS bloqueia páginas remotas <code>HTTPS</code> que tentam chamar <code>http://localhost</code> diretamente (<em>Mixed Content / App Transport Security</em>).
+            <strong>Causa:</strong> O WebView nativo do macOS bloqueia páginas remotas <code>HTTPS</code> que tentam
+            chamar <code>http://localhost</code> diretamente (<em>Mixed Content / App Transport Security</em>).
           </p>
           <div class="trouble-fix">
-            <strong>Como corrigir:</strong> No macOS Desktop, utilize um túnel/proxy HTTPS local para a porta <code>11434</code>, aponte para um servidor Ollama com HTTPS na rede, ou execute o servidor local do projeto (<code>npm start</code>).
+            <strong>Como corrigir:</strong> No macOS Desktop, utilize um túnel/proxy HTTPS local para a porta
+            <code>11434</code>, aponte para um servidor Ollama com HTTPS na rede, ou execute o servidor local do projeto
+            (<code>npm start</code>).
           </div>
         </div>
       </div>
@@ -1555,11 +1646,13 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <a href="https://hyve.ia.br" target="_blank" rel="noopener" style="display: inline-block; margin-bottom: 18px;">
+          <a href="https://hyve.ia.br" target="_blank" rel="noopener"
+            style="display: inline-block; margin-bottom: 18px;">
             <img src="/assets/hyve-logo-white.png" alt="HYVE Logo" style="height: 44px; width: auto;" />
           </a>
           <p style="color: rgba(255,255,255,0.68); font-size: 14px; max-width: 340px; margin-bottom: 20px;">
-            Desenvolvimento de Softwares sob medida, Inteligência Artificial Corporativa, Business Intelligence e Hyper Automação para empresas que querem crescer com tecnologia.
+            Desenvolvimento de Softwares sob medida, Inteligência Artificial Corporativa, Business Intelligence e Hyper
+            Automação para empresas que querem crescer com tecnologia.
           </p>
           <a href="https://hyve.ia.br" target="_blank" rel="noopener" class="btn-pill-white">
             Conheça a Hyve (hyve.ia.br) →
@@ -1583,9 +1676,12 @@
           <ul>
             <li><a href="https://hyve.ia.br/ia-corporativa" target="_blank" rel="noopener">IA Corporativa</a></li>
             <li><a href="https://hyve.ia.br/hyper-automacao" target="_blank" rel="noopener">Hyper Automação</a></li>
-            <li><a href="https://hyve.ia.br/desenvolvimento-de-software" target="_blank" rel="noopener">Software Sob Medida</a></li>
-            <li><a href="https://hyve.ia.br/business-intelligence" target="_blank" rel="noopener">Business Intelligence (BI)</a></li>
-            <li><a href="https://hyve.ia.br/desenvolvimento-de-aplicativos" target="_blank" rel="noopener">Aplicativos Mobile</a></li>
+            <li><a href="https://hyve.ia.br/desenvolvimento-de-software" target="_blank" rel="noopener">Software Sob
+                Medida</a></li>
+            <li><a href="https://hyve.ia.br/business-intelligence" target="_blank" rel="noopener">Business Intelligence
+                (BI)</a></li>
+            <li><a href="https://hyve.ia.br/desenvolvimento-de-aplicativos" target="_blank" rel="noopener">Aplicativos
+                Mobile</a></li>
           </ul>
         </div>
 
@@ -1601,7 +1697,8 @@
 
       <div class="footer-bottom">
         <div>© 2026 HYVE TECNOLOGIA & INTELIGÊNCIA ARTIFICIAL. TODOS OS DIREITOS RESERVADOS.</div>
-        <div>PROJETO DESENVOLVIDO POR <a href="https://hyve.ia.br" target="_blank" rel="noopener" style="color: #fff; font-weight: 700; text-decoration: underline;">HYVE (HYVE.IA.BR)</a></div>
+        <div>PROJETO DESENVOLVIDO POR <a href="https://hyve.ia.br" target="_blank" rel="noopener"
+            style="color: #fff; font-weight: 700; text-decoration: underline;">HYVE (HYVE.IA.BR)</a></div>
       </div>
     </div>
   </footer>
@@ -1674,4 +1771,5 @@
     })();
   </script>
 </body>
+
 </html>
